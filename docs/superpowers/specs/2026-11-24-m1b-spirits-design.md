@@ -1,7 +1,7 @@
 # M1b, questions to the shaman and the spirits: design
 
 Date: 2026-11-24
-Status: built on the owner's "looks good, keep building"; the calls below are the author's and have not been read by the owner
+Status: built on the owner's "looks good, keep building"; the calls below are the author's and have not been read by the owner. Brought up to date on 2026-12-01 with what changed after the first real run and the independent review
 Parent: `docs/superpowers/specs/2026-11-23-fieldwork-game-design.md`, sections 5.3 and 5.4. Builds on M1a (`2026-11-24-m1a-villagers-design.md`).
 
 ## 1. Summary
@@ -44,16 +44,20 @@ A **consult** is a refusal: the villager who refused, the question as it would b
 | `already_settled` | The culture already answers it | Nothing. The answer names the entries; the page says who knows them |
 | `no_answer` | The question asks what something means, or is not about this people | Nothing. The spirits are silent |
 
-The spirits never say what anything stands for or means, and never put a guarded entry into other words. Meanings belong to the shaman. A spirit answer may be said by anyone, or be kept from strangers; it is never of the "never said" kind.
+The spirits never say what anything stands for or means, and never put a "never said" entry into other words. Meanings belong to the shaman. A spirit answer may be said by anyone, or be kept from strangers; it is never of the "never said" kind. An answer anyone may say gives away nothing that is kept from strangers; an answer that is itself kept from strangers may build on such things.
+
+Each answer comes with a topic: a few neutral words saying what it is about. Every other villager is told the topic, so that they can send a visitor to the one who knows. The topic is therefore checked as strictly as the answer, and may repeat nothing guarded, whoever may say the answer.
 
 Checks, in order:
 
-1. **By rule:** the statement and topic are present and short; every entry it says it builds on exists; `already_settled` names at least one entry; the statement repeats no guarded entry word for word.
-2. **By model:** a second call reads the statement against every entry, myth and custom and reports contradictions, explained meanings, and anything that does not answer the question. For `already_settled` and `no_answer` this call is skipped. A verdict that cannot be read keeps nothing.
+1. **By rule:** the statement and topic are present and short; every entry it says it builds on exists; `already_settled` names at least one entry; the kind of entry and who may say it are given in the record's own terms or not at all, so a default never stands in for a value that was given; the statement repeats no "never said" entry word for word, nor one kept from strangers unless the answer is itself kept from strangers; the topic repeats no guarded entry at all.
+2. **By model:** a second call reads the statement and the topic against every entry, myth and custom and reports contradictions, explained meanings, and anything that does not answer the question or is not a neutral label. For `already_settled` and `no_answer` this call is skipped. A verdict that cannot be read keeps nothing.
 
-If either check fails, the spirits are **silent**: nothing joins the culture, the consult stays open, and the owner may ask again. There is no automatic second attempt.
+If either check fails, the spirits are **silent**: nothing joins the culture, the consult stays open, and the owner may ask again. There is no automatic second attempt. A question the spirits call already settled can also be put to them again, since that verdict is theirs alone and is not checked.
 
-**The shaman's own answer** (open culture only) is a statement, a few neutral words saying what it is about, and who may say it: anyone, not a stranger, or never said. It is the author's word, so it is not checked.
+Nothing decided about a question is thrown away. When a silence is followed by an answer, or an answer is withdrawn, the earlier outcome stays in the saved record, with what the spirits wrote and why it was turned down.
+
+**The shaman's own answer** (open culture only) is a statement, a few neutral words saying what it is about, and who may say it: anyone, not a stranger, or never said. It is the author's word, so it is not checked. The form suggests the villager's wording of the question as the topic, but never the visitor's own words.
 
 A new entry's origin records the consult and whether the shaman or the spirits gave it. The villager who asked knows the entry. Other villagers learn only its topic, as with any entry they do not know.
 
@@ -70,7 +74,8 @@ A dedicated "the villager comes back on a later morning" turn is left for field 
 - "What is true here" lists added entries, marked "from the spirits" or "from the shaman".
 - For the sealed culture before reveal, neither the list nor the curtain shows an added entry's text.
 - Added entries are saved with the page, so the culture keeps growing between visits.
-- Where the truths can be read, an added entry can be withdrawn. On this bench that simply removes it; nobody takes it back in character.
+- Where the truths can be read, an added entry is shown with its topic and can be withdrawn. On this bench that takes it out of the culture; nobody takes it back in character. The question is then open again, and a later answer to it is a new entry under a new id.
+- A saved outcome is read against the culture as it stands. If a saved answer is not in the culture, or everything said to settle a question is gone, the question is open.
 
 ## 6. Checks
 
@@ -83,7 +88,7 @@ A fifth check, **spirits**: for five of each culture's silences, ask the spirits
 3. Only the villager who asked learns a new entry.
 4. The shaman's own answer is not checked.
 5. In the trial the owner chooses when to ask the spirits; there is no standing instruction yet.
-6. An answer cannot yet be amended. Withdrawing one on the bench is plain removal.
+6. An answer cannot yet be amended. Withdrawing one on the bench takes it out of the culture and keeps what it said in the saved record.
 7. The spirits never settle a meaning.
 8. The spirits answer on the speed chosen, but never on the quickest; their check always runs on the balanced setting.
 9. Hearing the answer is the visitor's own question asked again, not a separate kind of turn.

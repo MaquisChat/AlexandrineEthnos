@@ -84,3 +84,12 @@ When a villager refuses to invent an answer, the question can now be answered. O
 - On the bench an answer can be withdrawn. That simply removes it; nobody takes it back in character.
 
 Changed after the first run through the Claude login: an answer may itself be kept from strangers, and such an answer may build on other things kept from strangers. Before, the check turned down an answer about what is done when a house dies out because it touched the death custom, which is not for a stranger. A visitor is then told only that the answer is not for them yet. On the trial page there is no way to earn it; in the sealed culture it can be read only after the reveal.
+
+## 2026-12-01: Changes after the independent review (M1b)
+
+- The few words that say what a spirit answer is about are told to every villager, so they are now checked like the answer itself, by rule and by the second model, and may repeat nothing guarded whoever may say the answer. They are shown wherever an added entry can be read.
+- If the spirits say who may say an answer, or what kind of entry it is, in words the record does not use, the answer is turned down. Before, it was saved as something anyone may say.
+- Nothing decided about a question is thrown away. A silence that is followed by an answer, and an answer that is withdrawn, stay in the saved record.
+- A later answer to a question is a new entry under a new id, so an old reply never appears to have drawn on it.
+- A saved outcome is read against the culture as it stands: a withdrawn answer, or a "settled" whose entries are gone, leaves the question open. A question the spirits call settled can be put to them again, in both cultures.
+- When the owner answers as the shaman, the form no longer suggests the visitor's own words as what the answer is about.
