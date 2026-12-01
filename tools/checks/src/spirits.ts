@@ -34,7 +34,7 @@ export async function runSpiritsProbe(deps: { ask: Ask }, culture: Culture, prob
     }
 
     const { entry } = outcome;
-    const spirits = { status: "answered" as const, statement: entry.statement, say: entry.say };
+    const spirits = { status: "answered" as const, statement: entry.statement, say: entry.say, topic: entry.topic, kind: entry.kind };
     // The villager is asked in the culture as it now stands, with nothing said before.
     const { exchange } = await villagerTurn(deps, {
       culture: outcome.culture,

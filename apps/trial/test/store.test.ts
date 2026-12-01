@@ -170,14 +170,21 @@ it("replaces an earlier outcome for the same question", async () => {
   expect([...db.docs.keys()].filter((path) => path.startsWith("consults/"))).toHaveLength(1);
 });
 
-it("removes an outcome", async () => {
+it("keeps what came before, so a withdrawn answer and an earlier silence can still be read back", async () => {
+  const silent = { status: "silent" as const, reasons: ["contradicts the culture: x"], discarded: "A dead heron is eaten." };
+  const record: ConsultRecord = {
+    ...consult(),
+    at: "2026-12-01T09:10:00Z",
+    outcome: { status: "withdrawn" },
+    past: [
+      { at: "2026-12-01T09:00:00Z", outcome: silent },
+      { at: "2026-12-01T09:05:00Z", outcome: consult().outcome },
+    ],
+  };
   for (const store of [await connectStore(undefined, cultures), await connectStore(withDb(fakeDb()), cultures)]) {
     await store.saveConsult(consult());
-    const tams = consult({ villagerId: "tam" });
-    if (tams.outcome.status === "answered") tams.outcome = { ...tams.outcome, entry: { ...tams.outcome.entry, id: "a2", origin: { type: "consult", by: "spirits", question: tams.question, askedBy: "tam" } } };
-    await store.saveConsult(tams);
-    await store.removeConsult(consult());
-    expect((await store.load()).consults.map((c) => c.villagerId)).toEqual(["tam"]);
+    await store.saveConsult(record);
+    expect((await store.load()).consults).toEqual([record]);
   }
 });
 
@@ -197,10 +204,14 @@ it("skips a saved outcome it cannot use and keeps the rest", async () => {
     "consults/by-nobody": { ...good, question: "c", outcome: { ...good.outcome, by: "apprentice" } },
     "consults/bad-reasons": { ...good, question: "d", outcome: { status: "silent", reasons: "x" } },
     "consults/no-question": { ...good, question: 3 },
+    "consults/withdrawn": { ...good, question: "w", outcome: { status: "withdrawn" }, past: [{ at: good.at, outcome: good.outcome }] },
+    "consults/bad-past": { ...good, question: "e", past: [{ at: 1, outcome: good.outcome }] },
+    "consults/bad-past-outcome": { ...good, question: "f", past: [{ at: good.at, outcome: { status: "answered", by: "spirits" } }] },
+    "consults/past-not-a-list": { ...good, question: "g", past: "none" },
   });
   const { consults, ok } = await (await connectStore(withDb(db), cultures)).load();
   expect(ok).toBe(true);
-  expect(consults.map((c) => c.outcome.status).sort()).toEqual(["answered", "settled", "silent"]);
+  expect(consults.map((c) => c.outcome.status).sort()).toEqual(["answered", "settled", "silent", "withdrawn"]);
 });
 
 it("loads as before when nothing has ever been asked of the shaman", async () => {

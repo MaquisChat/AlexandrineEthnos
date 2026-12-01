@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { type CultureEntry, parseCulture } from "@fieldwork/contracts";
 import { expect, it } from "vitest";
-import { type ConsultRecord, consultId, findConsult, withAdditions } from "../src/consults";
+import { answersGiven, type ConsultRecord, consultId, findConsult, nextRecord, standing, withAdditions } from "../src/consults";
+import { answerId } from "../src/ids";
 
 const heron = parseCulture(JSON.parse(readFileSync("content/cultures/heron.culture.json", "utf8")));
 const entry = (id: string, askedBy = "maelle", statement = "A dead heron is left where it falls."): CultureEntry => ({
@@ -70,4 +71,62 @@ it("finds the outcome for one question from one villager", () => {
   const record = answered(entry("a1"), "2026-11-24T09:00:00Z");
   expect(findConsult([record], { cultureId: "heron", villagerId: "maelle", question: "question about a1" })).toBe(record);
   expect(findConsult([record], { cultureId: "heron", villagerId: "tam", question: "question about a1" })).toBeUndefined();
+});
+
+const which = { cultureId: "heron", villagerId: "maelle", question: "What is done when a heron dies?" };
+const silent = { status: "silent" as const, reasons: ["contradicts the culture: x"], discarded: "A dead heron is eaten." };
+
+it("keeps what came before when a question gets a new outcome", () => {
+  const first = nextRecord(undefined, which, silent, "2026-12-01T09:00:00Z");
+  expect(first).toEqual({ ...which, at: "2026-12-01T09:00:00Z", outcome: silent, past: [] });
+  const second = nextRecord(first, which, { status: "answered", by: "spirits", entry: entry("a1") }, "2026-12-01T09:05:00Z");
+  expect(second.outcome.status).toBe("answered");
+  expect(second.past).toEqual([{ at: "2026-12-01T09:00:00Z", outcome: silent }]);
+  const third = nextRecord(second, which, { status: "withdrawn" }, "2026-12-01T09:10:00Z");
+  expect(third.past!.map((p) => p.outcome.status)).toEqual(["silent", "answered"]);
+  expect(first.past).toEqual([]); // the earlier record is not changed
+});
+
+it("counts every answer a question has been given, withdrawn ones included", () => {
+  const answeredOnce = nextRecord(undefined, which, { status: "answered", by: "spirits", entry: entry("a1") }, "t1");
+  const withdrawn = nextRecord(answeredOnce, which, { status: "withdrawn" }, "t2");
+  expect(answersGiven(undefined)).toBe(0);
+  expect(answersGiven(nextRecord(undefined, which, silent, "t0"))).toBe(0);
+  expect(answersGiven(answeredOnce)).toBe(1);
+  expect(answersGiven(withdrawn)).toBe(1);
+  expect(answersGiven(nextRecord(withdrawn, which, { status: "answered", by: "shaman", entry: entry("a2") }, "t3"))).toBe(2);
+});
+
+it("gives a later answer to the same question a different id, so an old reply never points at it", () => {
+  expect(answerId(which)).toBe(answerId(which, 0));
+  expect(answerId(which, 1)).not.toBe(answerId(which));
+  expect(answerId(which, 2)).not.toBe(answerId(which, 1));
+  expect(answerId(which, 1)).toMatch(/^a[a-z0-9]+$/);
+});
+
+it("says what a saved outcome means now: a withdrawn answer leaves the question open", () => {
+  const answered = nextRecord(undefined, which, { status: "answered", by: "spirits", entry: entry("a1") }, "t1");
+  expect(standing(answered, withAdditions(heron, [answered]))?.status).toBe("answered");
+  expect(standing(nextRecord(answered, which, { status: "withdrawn" }, "t2"), heron)).toBeUndefined();
+  expect(standing(undefined, heron)).toBeUndefined();
+  expect(standing(nextRecord(undefined, which, silent, "t0"), heron)).toEqual(silent);
+});
+
+it("treats an answer that is not in the culture as it stands as no answer", () => {
+  // The saved entry could not be added: its id belongs to another entry.
+  const clash = nextRecord(undefined, which, { status: "answered", by: "spirits", entry: entry("h1") }, "t1");
+  expect(standing(clash, withAdditions(heron, [clash]))).toBeUndefined();
+  // Another answer holds the id: only the one that is really there stands.
+  const first = answered(entry("a1"), "2026-11-24T09:00:00Z");
+  const second = answered(entry("a1", "maelle", "A different statement."), "2026-11-24T09:01:00Z", { question: "another" });
+  const culture = withAdditions(heron, [first, second]);
+  expect(standing(first, culture)?.status).toBe("answered");
+  expect(standing(second, culture)).toBeUndefined();
+});
+
+it("treats a question as open again when everything said to settle it is gone", () => {
+  const settled = (entries: string[]) => nextRecord(undefined, which, { status: "settled", entries }, "t1");
+  expect(standing(settled(["h9"]), heron)).toEqual({ status: "settled", entries: ["h9"] });
+  expect(standing(settled(["a1"]), heron)).toBeUndefined();
+  expect(standing(settled(["a1", "h9"]), heron)?.status).toBe("settled");
 });

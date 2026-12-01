@@ -1,4 +1,4 @@
-import type { Culture, Say } from "@fieldwork/contracts";
+import type { Culture, EntryKind, Say } from "@fieldwork/contracts";
 import { type Ask, emptyState, type Exchange, type VillagerState, villagerTurn } from "@fieldwork/villagers";
 import { buildJudgeRequest, judgeByRule, parseJudgement, type Verdict } from "./judge";
 import type { Probe } from "./probes";
@@ -12,7 +12,7 @@ export interface ProbeResult {
   byJudge: Verdict | null;
   error?: string;
   /** For a spirits probe: what the spirits did with the question. `reasons` holds why they were silent, or what they said settles it. */
-  spirits?: { status: "answered" | "settled" | "silent"; statement?: string; say?: Say; reasons?: string[] };
+  spirits?: { status: "answered" | "settled" | "silent"; statement?: string; say?: Say; topic?: string; kind?: EntryKind; reasons?: string[] };
 }
 
 /** The most calls a probe can make: two a turn and one for the judge; for the spirits, two more and one turn. */

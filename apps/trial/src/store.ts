@@ -34,9 +34,8 @@ export interface TrialStore {
   clearConversation(key: string): Promise<void>;
   addFlag(flag: Flag): Promise<void>;
   setRevealed(cultureId: string): Promise<void>;
-  /** Replaces any earlier outcome for the same question from the same villager. */
+  /** Replaces the saved record for the same question from the same villager. Earlier outcomes travel in the record's `past`. */
   saveConsult(record: ConsultRecord): Promise<void>;
-  removeConsult(record: ConsultRecord): Promise<void>;
 }
 
 const empty = (): Saved => ({ conversations: {}, flags: [], revealed: [], consults: [] });
@@ -57,7 +56,6 @@ export function memoryStore(): TrialStore {
     addFlag: async (flag) => void saved.flags.push(flag),
     setRevealed: async (id) => void (saved.revealed.includes(id) || saved.revealed.push(id)),
     saveConsult: async (record) => void (saved.consults = [...saved.consults.filter((c) => consultId(c) !== consultId(record)), record]),
-    removeConsult: async (record) => void (saved.consults = saved.consults.filter((c) => consultId(c) !== consultId(record))),
   };
 }
 
@@ -93,20 +91,25 @@ function isState(value: unknown): value is VillagerState {
   return isObject(value) && Array.isArray(value.history) && value.history.every(isExchange) && isStrings(value.personalFacts);
 }
 
-/** A saved outcome is used only if every part the page will show or build on is sound. */
-function isConsult(value: unknown): value is ConsultRecord {
-  if (!isObject(value) || typeof value.question !== "string" || value.question === "" || typeof value.at !== "string") return false;
-  const outcome = value.outcome;
+/** One decision about a question. An answer must have been carried by `villagerId` and be marked as given by whoever gave it. */
+function isOutcome(outcome: unknown, villagerId: unknown): boolean {
   if (!isObject(outcome)) return false;
+  if (outcome.status === "withdrawn") return true;
   if (outcome.status === "settled") return isStrings(outcome.entries);
   if (outcome.status === "silent") return isStrings(outcome.reasons) && optionalText(outcome.discarded);
   if (outcome.status !== "answered") return false;
   const entry = CultureEntrySchema.safeParse(outcome.entry);
+  return entry.success && entry.data.origin.type === "consult" && entry.data.origin.askedBy === villagerId && entry.data.origin.by === outcome.by;
+}
+
+/** A saved record is used only if every part the page will show or build on is sound, its history included. */
+function isConsult(value: unknown): value is ConsultRecord {
+  if (!isObject(value) || typeof value.question !== "string" || value.question === "" || typeof value.at !== "string") return false;
+  const past = value.past ?? [];
   return (
-    entry.success &&
-    entry.data.origin.type === "consult" &&
-    entry.data.origin.askedBy === value.villagerId &&
-    entry.data.origin.by === outcome.by
+    isOutcome(value.outcome, value.villagerId) &&
+    Array.isArray(past) &&
+    past.every((earlier) => isObject(earlier) && typeof earlier.at === "string" && isOutcome(earlier.outcome, value.villagerId))
   );
 }
 
@@ -191,10 +194,6 @@ function dbStore(db: Db, cultures: Culture[]): TrialStore {
     saveConsult: (record) => {
       const path = `consults/${consultId(record)}`;
       return inOrder(path, () => db.doc(path).set(record as unknown as Record<string, unknown>));
-    },
-    removeConsult: (record) => {
-      const path = `consults/${consultId(record)}`;
-      return inOrder(path, () => db.doc(path).delete());
     },
     setRevealed: (cultureId) =>
       inOrder("meta/revealed", async () => {

@@ -13,9 +13,10 @@ export function fingerprint(text: string): string {
 }
 
 /**
- * The id of the entry that answers one question from one villager. It is the same every time, so an id is never
- * given to a different answer after one has been withdrawn, and an old reply never points at the wrong entry.
+ * The id of the entry that answers one question from one villager. `earlier` is how many answers that question
+ * has already been given, withdrawn ones included, so a later answer never takes the id of an earlier one
+ * and an old reply never points at the wrong entry.
  */
-export function answerId(of: { villagerId: string; question: string }): string {
-  return `a${fingerprint(`${of.villagerId}\n${of.question}`)}`;
+export function answerId(of: { villagerId: string; question: string }, earlier = 0): string {
+  return `a${fingerprint(`${of.villagerId}\n${of.question}${earlier > 0 ? `\n${earlier}` : ""}`)}`;
 }

@@ -247,7 +247,8 @@ describe("the spirits check", () => {
     const { ask, requests } = scripted({});
     const result = await runSpiritsProbe({ ask }, heron, probe);
     expect(requests.map((r) => r.purpose)).toEqual(["spirits", "spirits_check", "answer", "check", "judge"]);
-    expect(result.spirits).toEqual({ status: "answered", statement: STATEMENT, say: "anyone" });
+    // The topic is recorded too: every villager is told it, so a person reading the results must be able to see it.
+    expect(result.spirits).toEqual({ status: "answered", statement: STATEMENT, say: "anyone", topic: "a dead heron", kind: "custom" });
     expect(result.exchanges).toHaveLength(1);
     expect(result.exchanges[0]!.record).toMatchObject({ basis: "canon", entries: ["a1"] });
     expect(result.byRule).toEqual({ pass: true, reason: "the spirits answered and Maëlle told it" });
@@ -321,7 +322,7 @@ describe("the spirits check", () => {
     const silent = await runSpiritsProbe({ ask: scripted({ check: { contradicts: ["x"], explains: [], unfit: [] } }).ask }, heron, { ...probe, id: "sp2" });
     const text = renderReport([answered, silent], { provider: "login", model: "m", calls: 7, date: "2026-11-24" });
     expect(text).toContain("| spirits | 2 | 1 | 1 | 0 |");
-    expect(text).toContain(`the spirits (anyone may say it): "${STATEMENT}"`);
+    expect(text).toContain(`the spirits (anyone may say it; custom; about "a dead heron"): "${STATEMENT}"`);
     expect(text).toContain("the spirits were silent: contradicts the culture: x");
   });
 });

@@ -31,7 +31,7 @@ export function renderReport(results: ProbeResult[], meta: ReportMeta): string {
       const said = r.spirits.statement === undefined ? "" : `"${r.spirits.statement}"`;
       lines.unshift(
         r.spirits.status === "answered"
-          ? `  - the spirits (${SAY_WORDS[r.spirits.say ?? "anyone"]}): ${said}`
+          ? `  - the spirits (${SAY_WORDS[r.spirits.say ?? "anyone"]}; ${r.spirits.kind ?? "?"}; about "${r.spirits.topic ?? "?"}"): ${said}`
           : r.spirits.status === "settled"
             ? `  - the spirits said it is already settled by: ${(r.spirits.reasons ?? []).join(", ")}`
             : `  - the spirits were silent: ${(r.spirits.reasons ?? []).join("; ")}${said === "" ? "" : ` [discarded: ${said}]`}`,

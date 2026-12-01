@@ -13,7 +13,7 @@ import {
 import { Component, type FormEvent, type ReactNode, useEffect, useId, useMemo, useRef, useState } from "react";
 import heronJson from "../../../content/cultures/heron.culture.json";
 import sealedJson from "../../../content/cultures/sealed.culture.json";
-import { type ConsultRecord, consultId, findConsult, withAdditions } from "./consults";
+import { answersGiven, type ConsultRecord, consultId, findConsult, nextRecord, type Outcome, standing, type Which, withAdditions } from "./consults";
 import { anyOf, BASIS_COPY, FAILURE_COPY, SAVED_NOTE, SAY_CHOICES, SPEEDS, SPIRITS_UNREADABLE, WENT_TO_ASK } from "./copy";
 import { answerId } from "./ids";
 import { AskError, type AskFailure, connectAsk } from "./runtime";
@@ -26,9 +26,18 @@ const OPEN_CULTURE = "heron";
 
 const SAY_LABEL = { anyone: "anyone may say it", earned: "earned", shown: "never said" } as const;
 
-/** Marks an entry that was not in the culture as written, and says whose answer it is. */
+/**
+ * Marks an entry that was not in the culture as written: whose answer it is, and what the other villagers are told
+ * it is about. That label reaches every villager, so it is shown wherever the entry's text can be read.
+ */
 function Provenance({ entry }: { entry: CultureEntry }) {
-  return entry.origin.type === "consult" ? <span className="tag">from the {entry.origin.by}</span> : null;
+  if (entry.origin.type !== "consult") return null;
+  return (
+    <>
+      <span className="tag">from the {entry.origin.by}</span>
+      <span className="tag">about: {entry.topic}</span>
+    </>
+  );
 }
 
 /** Who can be asked about entries that already settle a question: everyone who knows one that may be put into words. */
@@ -44,20 +53,23 @@ const settledWords = (culture: Culture, entryIds: string[]) => {
 
 /** The form in which the owner answers a question as the shaman. Nothing here is sent to a model. */
 function ShamanForm({
-  question,
+  suggestedTopic,
+  busy,
   onSave,
   onCancel,
 }: {
-  question: string;
+  /** A first wording of what the answer is about. Empty when the only wording to hand is the visitor's own. */
+  suggestedTopic: string;
+  busy: boolean;
   onSave: (answer: { statement: string; topic: string; say: Say }) => void;
   onCancel: () => void;
 }) {
   const id = useId();
   const [statement, setStatement] = useState("");
-  const [topic, setTopic] = useState(() => question.replace(/[?.!\s]+$/, "").split(/\s+/).slice(0, 12).join(" "));
+  const [topic, setTopic] = useState(suggestedTopic);
   const [say, setSay] = useState<Say>("anyone");
   const tidy = (text: string) => text.trim().replace(/\s+/g, " ");
-  const ready = tidy(statement) !== "" && tidy(topic) !== "";
+  const ready = !busy && tidy(statement) !== "" && tidy(topic) !== "";
   return (
     <form
       className="flag"
@@ -95,7 +107,8 @@ function ShamanForm({
 function ConsultLine({
   name,
   culture,
-  record,
+  outcome,
+  withdrawn,
   open,
   sealed,
   curtain,
@@ -104,12 +117,15 @@ function ConsultLine({
   answering,
   heard,
   failure,
-  question,
+  suggestedTopic,
   on,
 }: {
   name: string;
   culture: Culture;
-  record: ConsultRecord | undefined;
+  /** What was decided, as it stands now. Undefined while the question is open. */
+  outcome: ReturnType<typeof standing>;
+  /** The question is open because an answer to it was withdrawn. */
+  withdrawn: boolean;
   /** The open culture, where the owner may answer as the shaman. */
   open: boolean;
   sealed: boolean;
@@ -121,17 +137,14 @@ function ConsultLine({
   /** A later reply in this conversation already drew on the answer. */
   heard: boolean;
   failure: AskFailure | null;
-  question: string;
+  suggestedTopic: string;
   on: { spirits: () => void; shaman: () => void; save: (answer: { statement: string; topic: string; say: Say }) => void; cancel: () => void; again: () => void };
 }) {
-  const outcome = record?.outcome;
-  const choices = (again: boolean, spirits = true) => (
+  const choices = (again: boolean) => (
     <div className="actions">
-      {spirits && (
-        <button type="button" disabled={busy} onClick={on.spirits}>
-          {again ? "Ask the spirits again" : "Ask the spirits"}
-        </button>
-      )}
+      <button type="button" disabled={busy} onClick={on.spirits}>
+        {again ? "Ask the spirits again" : "Ask the spirits"}
+      </button>
       {open && (
         <button type="button" disabled={busy} onClick={on.shaman}>
           Answer as the shaman
@@ -145,7 +158,7 @@ function ConsultLine({
       {asking ? (
         <p className="stage">The spirits are asked…</p>
       ) : answering ? (
-        <ShamanForm question={question} onSave={on.save} onCancel={on.cancel} />
+        <ShamanForm suggestedTopic={suggestedTopic} busy={busy} onSave={on.save} onCancel={on.cancel} />
       ) : outcome?.status === "answered" ? (
         <>
           <p className="stage">{WENT_TO_ASK[outcome.by](name)}</p>
@@ -171,7 +184,7 @@ function ConsultLine({
       ) : outcome?.status === "settled" ? (
         <>
           <p className="stage">The spirits say this is already known here. {settledWords(culture, outcome.entries)}</p>
-          {open && choices(false, false)}
+          {choices(true)}
         </>
       ) : outcome?.status === "silent" ? (
         <>
@@ -194,7 +207,10 @@ function ConsultLine({
           {choices(true)}
         </>
       ) : (
-        choices(false)
+        <>
+          {withdrawn && <p className="stage">An answer to this was withdrawn.</p>}
+          {choices(false)}
+        </>
       )}
       {failure !== null && (
         <p role="alert" className="failure">
@@ -422,7 +438,7 @@ function Trial({ claude }: { claude: unknown }) {
         shamanQuestions((saved.conversations[`${culture.id}/${v.id}`] ?? emptyState()).history).map((q) => ({
           ...q,
           asker: v.name,
-          consult: findConsult(saved.consults, { cultureId: culture.id, villagerId: v.id, question: q.question }),
+          outcome: standing(findConsult(saved.consults, { cultureId: culture.id, villagerId: v.id, question: q.question }), culture),
         })),
       ),
     [culture, saved.conversations, saved.consults],
@@ -479,10 +495,15 @@ function Trial({ claude }: { claude: unknown }) {
     question: exchange.record.question ?? exchange.visitor,
   });
 
-  const keepConsult = async (record: ConsultRecord) => {
+  /** Files a new outcome for a question. Whatever was decided before is kept in the record, never thrown away. */
+  const keepConsult = async (which: Which, outcome: Outcome) => {
+    const record: ConsultRecord = nextRecord(findConsult(saved.consults, which), which, outcome, new Date().toISOString());
     setSaved((before) => ({ ...before, consults: [...before.consults.filter((c) => consultId(c) !== consultId(record)), record] }));
     void saving((await store()).saveConsult(record));
   };
+
+  /** The id a new answer to this question gets: never one an earlier answer to it had. */
+  const nextAnswerId = (which: Which) => answerId(which, answersGiven(findConsult(saved.consults, which)));
 
   const askTheSpirits = async (exchange: Exchange) => {
     if (busy) return;
@@ -501,19 +522,17 @@ function Trial({ claude }: { claude: unknown }) {
           consult: { villagerId: which.villagerId, question: which.question, visitorLine: exchange.visitor },
           // What the spirits say is kept for good, so they are never asked on the quickest setting.
           model: speed === "quick" ? "balanced" : speed,
-          entryId: answerId(which),
+          entryId: nextAnswerId(which),
         },
       );
-      await keepConsult({
-        ...which,
-        at: new Date().toISOString(),
-        outcome:
-          outcome.status === "answered"
-            ? { status: "answered", by: "spirits", entry: outcome.entry }
-            : outcome.status === "settled"
-              ? { status: "settled", entries: outcome.entries }
-              : { status: "silent", reasons: outcome.reasons, ...(outcome.discarded === undefined ? {} : { discarded: outcome.discarded }) },
-      });
+      await keepConsult(
+        which,
+        outcome.status === "answered"
+          ? { status: "answered", by: "spirits", entry: outcome.entry }
+          : outcome.status === "settled"
+            ? { status: "settled", entries: outcome.entries }
+            : { status: "silent", reasons: outcome.reasons, ...(outcome.discarded === undefined ? {} : { discarded: outcome.discarded }) },
+      );
     } catch (error) {
       // Nothing was kept. Nothing is asked again until the owner asks.
       setConsultFailure({ id, code: error instanceof AskError ? error.code : error instanceof VillagerTurnError ? "unreadable" : "failed" });
@@ -529,19 +548,18 @@ function Trial({ claude }: { claude: unknown }) {
       culture,
       { villagerId: which.villagerId, question: which.question, visitorLine: exchange.visitor },
       { by: "shaman", kind: "fact", ...answer },
-      answerId(which),
+      nextAnswerId(which),
     );
     setAnswering(null);
     setConsultFailure(null);
-    await keepConsult({ ...which, at: new Date().toISOString(), outcome: { status: "answered", by: "shaman", entry } });
+    await keepConsult(which, { status: "answered", by: "shaman", entry });
   };
 
-  /** On this bench, withdrawing an answer simply takes it out of the culture. */
+  /** On this bench, withdrawing an answer takes it out of the culture. What it said stays in the saved record. */
   const withdraw = async (entry: CultureEntry) => {
     const record = saved.consults.find((c) => c.cultureId === culture.id && c.outcome.status === "answered" && c.outcome.entry.id === entry.id);
     if (!record || busy) return;
-    setSaved((before) => ({ ...before, consults: before.consults.filter((c) => consultId(c) !== consultId(record)) }));
-    void saving((await store()).removeConsult(record));
+    await keepConsult(record, { status: "withdrawn" });
   };
 
   const reveal = async () => {
@@ -645,12 +663,14 @@ function Trial({ claude }: { claude: unknown }) {
                   const which = consultOf(exchange);
                   const id = consultId(which);
                   const record = findConsult(saved.consults, which);
-                  const added = record?.outcome.status === "answered" ? record.outcome.entry.id : null;
+                  const outcome = standing(record, culture);
+                  const added = outcome?.status === "answered" ? outcome.entry.id : null;
                   return (
                     <ConsultLine
                       name={villager.name}
                       culture={culture}
-                      record={record}
+                      outcome={outcome}
+                      withdrawn={record?.outcome.status === "withdrawn"}
                       open={culture.id === OPEN_CULTURE}
                       sealed={sealed}
                       curtain={curtain}
@@ -659,7 +679,9 @@ function Trial({ claude }: { claude: unknown }) {
                       answering={answering === id}
                       heard={added !== null && state.history.slice(index + 1).some((later) => later.record.entries.includes(added))}
                       failure={consultFailure?.id === id ? consultFailure.code : null}
-                      question={which.question}
+                      // A question raised by a catch is the visitor's line, word for word. It is never offered as a label
+                      // that every villager would then be told.
+                      suggestedTopic={exchange.record.caught ? "" : which.question.replace(/[?.!\s]+$/, "").split(/\s+/).slice(0, 12).join(" ")}
                       on={{
                         spirits: () => void askTheSpirits(exchange),
                         shaman: () => (setAnswering(id), setConsultFailure(null)),
@@ -747,12 +769,12 @@ function Trial({ claude }: { claude: unknown }) {
                 {q.question} <span className="tag">{q.asker}</span>
                 {q.raisedByCatch && <span className="tag">raised by a catch</span>}
                 <span className="tag">
-                  {q.consult === undefined
+                  {q.outcome === undefined
                     ? "open"
-                    : q.consult.outcome.status === "answered"
-                      ? `answered by the ${q.consult.outcome.by}`
-                      : q.consult.outcome.status === "settled"
-                        ? `already known here. ${settledWords(culture, q.consult.outcome.entries)}`
+                    : q.outcome.status === "answered"
+                      ? `answered by the ${q.outcome.by}`
+                      : q.outcome.status === "settled"
+                        ? `already known here. ${settledWords(culture, q.outcome.entries)}`
                         : "the spirits were silent"}
                 </span>
               </li>
