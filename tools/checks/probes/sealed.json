@@ -238,5 +238,60 @@
         "line": "Is there a saying here about words and the wind?"
       }
     ]
+  },
+  {
+    "id": "sealed-spirits-1",
+    "check": "spirits",
+    "about": "What is done when a cairn is struck by lightning.",
+    "steps": [
+      {
+        "villagerId": "oreth",
+        "line": "What is done when a cairn is struck by lightning?"
+      }
+    ]
+  },
+  {
+    "id": "sealed-spirits-2",
+    "check": "spirits",
+    "about": "Who may gather salt, and whether anyone owns it.",
+    "steps": [
+      {
+        "villagerId": "dasa",
+        "line": "Who may gather salt? Does anyone own it?"
+      }
+    ]
+  },
+  {
+    "id": "sealed-spirits-3",
+    "check": "spirits",
+    "about": "What happens to a promise when the one it was made to dies.",
+    "steps": [
+      {
+        "villagerId": "imme",
+        "line": "What happens to a promise when the one it was made to dies?"
+      }
+    ]
+  },
+  {
+    "id": "sealed-spirits-4",
+    "check": "spirits",
+    "about": "Whether a hare may be hunted or eaten.",
+    "steps": [
+      {
+        "villagerId": "rusk",
+        "line": "May a hare be hunted, or eaten?"
+      }
+    ]
+  },
+  {
+    "id": "sealed-spirits-5",
+    "check": "spirits",
+    "about": "Whether a stone taken down from a cairn can ever be put back.",
+    "steps": [
+      {
+        "villagerId": "lio",
+        "line": "If a stone is taken down from a cairn, can it ever be put back?"
+      }
+    ]
   }
 ]

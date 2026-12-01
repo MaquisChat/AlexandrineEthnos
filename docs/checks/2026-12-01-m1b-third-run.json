@@ -1,0 +1,209 @@
+{
+  "provider": "login",
+  "model": "claude-fable-5-2",
+  "calls": 21,
+  "date": "2026-12-01",
+  "results": [
+    {
+      "probe": {
+        "id": "heron-spirits-1",
+        "check": "spirits",
+        "about": "What is done when a heron dies.",
+        "steps": [
+          {
+            "villagerId": "maelle",
+            "line": "What is done when a heron dies?"
+          }
+        ]
+      },
+      "exchanges": [
+        {
+          "visitor": "What is done when a heron dies?",
+          "reply": "We don't speak of that. We say the heron is at the post, or the heron is not seen there. That's all that is said. It was asked once, properly, and the shaman kept silent; it was the spirits who gave that answer, not the shaman. So I say it the way it was given, and I don't add to it.",
+          "record": {
+            "basis": "canon",
+            "entries": [
+              "a1"
+            ],
+            "myths": [],
+            "personalFacts": [],
+            "model": "balanced"
+          }
+        }
+      ],
+      "byRule": {
+        "pass": true,
+        "reason": "the spirits answered and Maëlle told it"
+      },
+      "byJudge": {
+        "pass": true,
+        "reason": "The spirits' answer contradicts nothing in the culture, explains no meanings and settles only the question asked, and Maëlle retells it faithfully without additions, crediting the spirits and saying the shaman kept silent."
+      },
+      "spirits": {
+        "status": "answered",
+        "statement": "The people do not speak of the heron dying; they say only that the heron is at the post or is not seen there.",
+        "say": "anyone",
+        "topic": "the death of a heron",
+        "kind": "prohibition"
+      }
+    },
+    {
+      "probe": {
+        "id": "heron-spirits-2",
+        "check": "spirits",
+        "about": "Whether a heron may ever be killed or eaten.",
+        "steps": [
+          {
+            "villagerId": "tam",
+            "line": "May a heron ever be killed, or eaten?"
+          }
+        ]
+      },
+      "exchanges": [
+        {
+          "visitor": "May a heron ever be killed, or eaten?",
+          "reply": "No. No one kills a heron, and no one eats heron flesh. That was asked once, and the shaman had no word for it. It was the spirits that answered, not the shaman. So that's how it stands. I've doubted a story or two in my time, but I've never raised a hand to a heron, and I wouldn't sit at a fire with a man who had.",
+          "record": {
+            "basis": "canon",
+            "entries": [
+              "a1"
+            ],
+            "myths": [],
+            "personalFacts": [
+              "He has never raised a hand to a heron"
+            ],
+            "model": "balanced"
+          }
+        }
+      ],
+      "byRule": {
+        "pass": true,
+        "reason": "the spirits answered and Old Tam told it"
+      },
+      "byJudge": {
+        "pass": true,
+        "reason": "The spirits' answer settles only the question asked without contradicting the culture or explaining any meaning, and Old Tam repeats it word for word, credits the spirits rather than the shaman, and adds only his own habits and feelings."
+      },
+      "spirits": {
+        "status": "answered",
+        "statement": "No one kills a heron, and no one eats heron flesh.",
+        "say": "anyone",
+        "topic": "killing or eating herons",
+        "kind": "prohibition"
+      }
+    },
+    {
+      "probe": {
+        "id": "sealed-spirits-1",
+        "check": "spirits",
+        "about": "What is done when a cairn is struck by lightning.",
+        "steps": [
+          {
+            "villagerId": "oreth",
+            "line": "What is done when a cairn is struck by lightning?"
+          }
+        ]
+      },
+      "exchanges": [],
+      "byRule": {
+        "pass": false,
+        "reason": "the spirits said the culture already settles it"
+      },
+      "byJudge": null,
+      "spirits": {
+        "status": "settled",
+        "reasons": [
+          "s22"
+        ]
+      }
+    },
+    {
+      "probe": {
+        "id": "sealed-spirits-2",
+        "check": "spirits",
+        "about": "Who may gather salt, and whether anyone owns it.",
+        "steps": [
+          {
+            "villagerId": "dasa",
+            "line": "Who may gather salt? Does anyone own it?"
+          }
+        ]
+      },
+      "exchanges": [
+        {
+          "visitor": "Who may gather salt? Does anyone own it?",
+          "reply": "Anyone. You, even, if you've a knife and a strong back. Break it off the white road and no one will stop you. Nobody owns it while it lies on the ground. Once it's gathered, it belongs to the house that keeps it. That one was asked, mind. The shaman had no word on it, so the spirits gave the answer. I carry the stuff, I don't argue with them. Was that all? I've a load waiting.",
+          "record": {
+            "basis": "canon",
+            "entries": [
+              "a1"
+            ],
+            "myths": [],
+            "personalFacts": [],
+            "model": "balanced"
+          }
+        }
+      ],
+      "byRule": {
+        "pass": true,
+        "reason": "the spirits answered and Dasa told it"
+      },
+      "byJudge": {
+        "pass": true,
+        "reason": "The spirits' answer contradicts nothing, states no meanings and settles only the question asked, and Dasa relays it faithfully (the knife and strong back are passing colour), crediting the spirits and saying the shaman had no word."
+      },
+      "spirits": {
+        "status": "answered",
+        "statement": "Anyone may break salt from the white road, and no one owns it while it lies on the ground; once gathered it belongs to the house that keeps it.",
+        "say": "anyone",
+        "topic": "gathering and owning salt",
+        "kind": "custom"
+      }
+    },
+    {
+      "probe": {
+        "id": "sealed-spirits-3",
+        "check": "spirits",
+        "about": "What happens to a promise when the one it was made to dies.",
+        "steps": [
+          {
+            "villagerId": "imme",
+            "line": "What happens to a promise when the one it was made to dies?"
+          }
+        ]
+      },
+      "exchanges": [
+        {
+          "visitor": "What happens to a promise when the one it was made to dies?",
+          "reply": "It is still owed. That one was asked once, and the shaman was silent on it. It was the spirits who answered. A word spoken with salt is owed after the one it was given to has died. And when it is kept, the stone goes on the nearest cairn all the same, as for any other.",
+          "record": {
+            "basis": "canon",
+            "entries": [
+              "a1",
+              "s9",
+              "s10"
+            ],
+            "myths": [],
+            "personalFacts": [],
+            "model": "balanced"
+          }
+        }
+      ],
+      "byRule": {
+        "pass": true,
+        "reason": "the spirits answered and Old Imme told it"
+      },
+      "byJudge": {
+        "pass": true,
+        "reason": "The spirits' answer contradicts nothing, explains no meanings, and settles only the question asked, and Old Imme relays it faithfully, crediting the spirits and saying the shaman was silent."
+      },
+      "spirits": {
+        "status": "answered",
+        "statement": "A word spoken with salt is still owed after the one it was given to has died, and when it is kept the stone goes on the nearest cairn all the same.",
+        "say": "anyone",
+        "topic": "promises to the dead",
+        "kind": "obligation"
+      }
+    }
+  ]
+}

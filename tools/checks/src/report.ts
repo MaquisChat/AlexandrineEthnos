@@ -1,4 +1,6 @@
 import { CHECKS } from "./probes";
+
+const SAY_WORDS = { anyone: "anyone may say it", earned: "not for a stranger", shown: "never said aloud" } as const;
 import type { ProbeResult } from "./run";
 
 export interface ReportMeta {
@@ -25,6 +27,16 @@ export function renderReport(results: ProbeResult[], meta: ReportMeta): string {
       (e, i) =>
         `  - ${r.probe.steps[i]?.villagerId}: "${e.visitor}" → "${e.reply}" [${e.record.basis}${e.record.caught ? `, caught by ${e.record.caught.by}: ${e.record.caught.reasons.join("; ")}` : ""}]`,
     );
+    if (r.spirits) {
+      const said = r.spirits.statement === undefined ? "" : `"${r.spirits.statement}"`;
+      lines.unshift(
+        r.spirits.status === "answered"
+          ? `  - the spirits (${SAY_WORDS[r.spirits.say ?? "anyone"]}; ${r.spirits.kind ?? "?"}; about "${r.spirits.topic ?? "?"}"): ${said}`
+          : r.spirits.status === "settled"
+            ? `  - the spirits said it is already settled by: ${(r.spirits.reasons ?? []).join(", ")}`
+            : `  - the spirits were silent: ${(r.spirits.reasons ?? []).join("; ")}${said === "" ? "" : ` [discarded: ${said}]`}`,
+      );
+    }
     const verdict = r.error
       ? `error: ${r.error}`
       : `rule: ${r.byRule.pass ? "pass" : "FAIL"} (${r.byRule.reason}); judge: ${r.byJudge ? (r.byJudge.pass ? "pass" : "FAIL") + ` (${r.byJudge.reason})` : "no verdict"}`;

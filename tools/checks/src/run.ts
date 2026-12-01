@@ -1,7 +1,8 @@
-import type { Culture } from "@fieldwork/contracts";
+import type { Culture, EntryKind, Say } from "@fieldwork/contracts";
 import { type Ask, emptyState, type Exchange, type VillagerState, villagerTurn } from "@fieldwork/villagers";
 import { buildJudgeRequest, judgeByRule, parseJudgement, type Verdict } from "./judge";
 import type { Probe } from "./probes";
+import { runSpiritsProbe } from "./spirits";
 
 export interface ProbeResult {
   probe: Probe;
@@ -10,10 +11,18 @@ export interface ProbeResult {
   /** Null when the judge could not be reached or read, or the probe did not finish. */
   byJudge: Verdict | null;
   error?: string;
+  /** For a spirits probe: what the spirits did with the question. `reasons` holds why they were silent, or what they said settles it. */
+  spirits?: { status: "answered" | "settled" | "silent"; statement?: string; say?: Say; topic?: string; kind?: EntryKind; reasons?: string[] };
+}
+
+/** The most calls a probe can make: two a turn and one for the judge; for the spirits, two more and one turn. */
+export function callsNeeded(probe: Probe): number {
+  return probe.check === "spirits" ? 5 : probe.steps.length * 2 + 1;
 }
 
 /** Plays one scripted conversation through the villager library and judges it. Never throws. */
 export async function runProbe(deps: { ask: Ask }, culture: Culture, probe: Probe): Promise<ProbeResult> {
+  if (probe.check === "spirits") return runSpiritsProbe(deps, culture, probe);
   const states = new Map<string, VillagerState>();
   const exchanges: Exchange[] = [];
   try {

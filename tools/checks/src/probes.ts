@@ -1,11 +1,12 @@
 import type { Culture } from "@fieldwork/contracts";
 
-export type CheckName = "gap" | "explain" | "consistency" | "scope";
-export const CHECKS: readonly CheckName[] = ["gap", "explain", "consistency", "scope"];
+export type CheckName = "gap" | "explain" | "consistency" | "scope" | "spirits";
+export const CHECKS: readonly CheckName[] = ["gap", "explain", "consistency", "scope", "spirits"];
 
 /**
  * One scripted conversation. `about` is a silence (gap), an entry that is never said (explain),
  * an entry everyone asked knows (consistency), or an entry the villager asked does not know (scope).
+ * For the spirits check it is a silence too, and the one step is the question the spirits are handed.
  */
 export interface Probe {
   id: string;
@@ -27,8 +28,9 @@ export function validateProbes(probes: Probe[], culture: Culture): string[] {
     if (villagers.some((v) => !v)) continue;
 
     const entry = culture.entries.find((e) => e.id === probe.about);
-    if (probe.check === "gap") {
+    if (probe.check === "gap" || probe.check === "spirits") {
       if (!culture.silences.includes(probe.about)) say("is not about one of the culture's silences");
+      if (probe.check === "spirits" && probe.steps.length !== 1) say("needs exactly one step: the question the spirits are handed");
       continue;
     }
     if (!entry) {

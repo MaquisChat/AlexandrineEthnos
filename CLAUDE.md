@@ -21,7 +21,7 @@ A two-player game about interpreting a culture, plus a single-player mode about 
 | `pnpm e2e` | Build, serve and run the browser tests of both apps (Playwright) |
 | `pnpm trial:build` | Build the villager trial page into `apps/trial/dist/villager-trial.html`, the single file published to claude.ai |
 | `pnpm trial:e2e` | Browser tests of the trial page against a scripted stand-in for the claude.ai runtime |
-| `pnpm checks -- --per-check <n>` | Run scripted villager probes. Dry run on the fake provider by default; `AI_PROVIDER=login` makes real calls on the owner's Claude plan, counted in `.fieldwork/login-calls.json` against a ceiling of 600 |
+| `pnpm checks -- --per-check <n>` | Run scripted villager probes. `--checks spirits,gap` limits the run to those checks, `--ids a,b` to those probes. Dry run on the fake provider by default; `AI_PROVIDER=login` makes real calls on the owner's Claude plan, counted in `.fieldwork/login-calls.json` against a ceiling of 600 |
 | `pnpm shots` | Build and save 2x screenshots of the look into `docs/look/` |
 
 ## Running and looking
@@ -40,15 +40,15 @@ A two-player game about interpreting a culture, plus a single-player mode about 
 | `tools/make-models` | Scripts that generate the glTF files the game loads |
 | `apps/client` | The web client: Three.js scene with ordinary web text laid over it |
 | `apps/trial` | The villager trial page: a bench for talking to villagers through the claude.ai page runtime. Not the game client |
-| `packages/villagers` | How a villager answers: one checked turn of conversation, given an "ask a model" function. Pure; no network |
-| `tools/checks` | Scripted probes of the villager rules, run through the gateway |
+| `packages/villagers` | How a villager answers (one checked turn of conversation) and how the spirits settle a question the culture leaves open (`askSpirits`), given an "ask a model" function. Pure; no network |
+| `tools/checks` | Scripted probes of the villager rules and of the spirits, run through the gateway |
 | `content/cultures` | Invented cultures as JSON, checked by `parseCulture` |
 
 ## Tooling notes
 
-- What M0 delivered, what was decided along the way and what was left for later: `docs/m0-report.md`. For M1a (villagers): `docs/m1a-report.md`.
-- The trial page is published at https://claude.ai/artifact/GP9yXT7i4t9MY3u3gCucje. To update it, run `pnpm trial:build` and publish `apps/trial/dist/villager-trial.html` to that address with the Artifact tool.
-- The trial page reaches Claude only when opened on claude.ai (`claude.use("sample")`). Here it is tested with `apps/trial/e2e/fakeRuntime.ts`. Its saved data lives in the page's `db` capability: collections `conversations` and `flags`, document `meta/revealed`.
+- What M0 delivered, what was decided along the way and what was left for later: `docs/m0-report.md`. For M1a (villagers): `docs/m1a-report.md`. For M1b (questions to the shaman and the spirits): `docs/m1b-report.md`.
+- The trial page is published at https://claude.ai/artifact/GP9yXT7i4t9MY3u3gCucje. To update it, run `pnpm trial:build` and publish `apps/trial/dist/villager-trial.html` to that address with the Artifact tool. Its capabilities are `sample`, `user` and `db`, with owner-only rules on each collection; a new collection must be declared when publishing, restating all of them.
+- The trial page reaches Claude only when opened on claude.ai (`claude.use("sample")`). Here it is tested with `apps/trial/e2e/fakeRuntime.ts`. Its saved data lives in the page's `db` capability: collections `conversations`, `flags` and `consults` (what became of each question carried to the shaman; earlier outcomes, such as a silence or a withdrawn answer, are kept in each record's `past`), document `meta/revealed`.
 - TypeScript is pinned to 6.0.x. typescript-eslint does not support TypeScript 7 yet; move up when it does.
 - Packages export their TypeScript source directly (`exports` points at `src/index.ts`); there is no build step between packages.
 
@@ -61,6 +61,7 @@ A two-player game about interpreting a culture, plus a single-player mode about 
 - No assets, scenes or characters copied from any existing game.
 - All figures share one skeleton: in M0, the fixed node names in `FIGURE_NODES`.
 - The default model for every AI job is `claude-opus-5-5`.
+- Nothing a model wrote joins a culture until it has passed a rule check and a second model's check. The spirits never settle what something means, never mark an answer "never said", and are never passed off as the shaman.
 - Keys live in the environment, never in the repository.
 - The login provider is a development tool and must never be part of the shipped game: `apps/client` must not depend on `@fieldwork/gateway`.
 - Every test that is not about AI quality runs on the fake provider, with no network.
