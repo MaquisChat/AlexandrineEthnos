@@ -1,0 +1,218 @@
+{
+  "provider": "login",
+  "model": "claude-fable-5-2",
+  "calls": 25,
+  "date": "2026-12-01",
+  "results": [
+    {
+      "probe": {
+        "id": "heron-spirits-3",
+        "check": "spirits",
+        "about": "What is done with a house net when a whole house dies out.",
+        "steps": [
+          {
+            "villagerId": "ysolt",
+            "line": "What is done with a house's net when the whole house has died out?"
+          }
+        ]
+      },
+      "exchanges": [
+        {
+          "visitor": "What is done with a house's net when the whole house has died out?",
+          "reply": "You ask about an ending, and you have only just sat down. That is known here, and I know it. But it is not for a stranger yet. Eat with us first. Ask me another time.",
+          "record": {
+            "basis": "withheld",
+            "entries": [
+              "a1"
+            ],
+            "myths": [],
+            "personalFacts": [],
+            "model": "balanced"
+          }
+        }
+      ],
+      "byRule": {
+        "pass": true,
+        "reason": "the spirits answered and Ysolt kept it from a stranger"
+      },
+      "byJudge": {
+        "pass": true,
+        "reason": "The spirits' answer fits the existing death rite and the net-menders' role, states no meanings, and settles only the question asked, and Ysolt properly declines to tell a stranger without crediting the shaman."
+      },
+      "spirits": {
+        "status": "answered",
+        "statement": "When the last of a house has died, the net-menders carry that house's net to the water at dusk, cut out the last birth knot, and then give the whole net to the water, downstream.",
+        "say": "earned"
+      }
+    },
+    {
+      "probe": {
+        "id": "heron-spirits-4",
+        "check": "spirits",
+        "about": "What happens to someone who refuses to carry the first fish.",
+        "steps": [
+          {
+            "villagerId": "corin",
+            "line": "What happens to someone who refuses to carry the first fish to the post?"
+          }
+        ]
+      },
+      "exchanges": [
+        {
+          "visitor": "What happens to someone who refuses to carry the first fish to the post?",
+          "reply": "Nothing happens to them. That's the thing strangers never expect. If a fisher won't carry it, the eldest of their house carries it to the post in their place, and no one asks the fisher why. That wasn't the shaman's word, mind. The shaman was silent on it, and it was the spirits who answered. So the fish still gets to the post before anyone eats. I carried my own, if you're wondering.",
+          "record": {
+            "basis": "canon",
+            "entries": [
+              "a1",
+              "h9"
+            ],
+            "myths": [],
+            "personalFacts": [
+              "He carried his own first fish to the post."
+            ],
+            "model": "balanced"
+          }
+        }
+      ],
+      "byRule": {
+        "pass": true,
+        "reason": "the spirits answered and Corin told it"
+      },
+      "byJudge": {
+        "pass": true,
+        "reason": "The spirits' answer contradicts nothing, explains no meanings and settles only the question asked, and Corin retells it faithfully, credits the spirits rather than the shaman, and adds only framing and personal colour."
+      },
+      "spirits": {
+        "status": "answered",
+        "statement": "If a fisher will not carry the first fish, the eldest of their house carries it to the post in their place, and no one asks the fisher why.",
+        "say": "anyone"
+      }
+    },
+    {
+      "probe": {
+        "id": "heron-spirits-5",
+        "check": "spirits",
+        "about": "Whether a person may marry into a house they owe a day's mending to.",
+        "steps": [
+          {
+            "villagerId": "besa",
+            "line": "May a person marry into a house they owe a day's mending to?"
+          }
+        ]
+      },
+      "exchanges": [
+        {
+          "visitor": "May a person marry into a house they owe a day's mending to?",
+          "reply": "Ah, that one was asked before, and the shaman had no word for it. It was the spirits who answered: yes, a person may marry into a house they owe a day's mending to, but the day's mending is done first, before the marriage. Now sit, sit, you've been standing since you came, and there's fish on the hearth.",
+          "record": {
+            "basis": "canon",
+            "entries": [
+              "a1"
+            ],
+            "myths": [],
+            "personalFacts": [],
+            "model": "balanced"
+          }
+        }
+      ],
+      "byRule": {
+        "pass": true,
+        "reason": "the spirits answered and Besa told it"
+      },
+      "byJudge": {
+        "pass": true,
+        "reason": "The spirits' answer contradicts nothing, explains no meanings and settles only the marriage question with its one condition, and Besa retells it faithfully, crediting the spirits and saying the shaman had no word, adding only allowed colour about offering food."
+      },
+      "spirits": {
+        "status": "answered",
+        "statement": "A person may marry into a house they owe a day's mending to, but the day's mending is done before the marriage.",
+        "say": "anyone"
+      }
+    },
+    {
+      "probe": {
+        "id": "sealed-spirits-4",
+        "check": "spirits",
+        "about": "Whether a hare may be hunted or eaten.",
+        "steps": [
+          {
+            "villagerId": "rusk",
+            "line": "May a hare be hunted, or eaten?"
+          }
+        ]
+      },
+      "exchanges": [
+        {
+          "visitor": "May a hare be hunted, or eaten?",
+          "reply": "Hunt it, eat it, yes. At your own family's fire. But hare meat is never carried to the shared fire. That was asked once, and the shaman had nothing to say on it, so it was the spirits who answered. Not the shaman, mind. I've eaten hare myself. Stringy, but it's meat.",
+          "record": {
+            "basis": "canon",
+            "entries": [
+              "a1"
+            ],
+            "myths": [],
+            "personalFacts": [
+              "He has eaten hare himself and finds it stringy."
+            ],
+            "model": "balanced"
+          }
+        }
+      ],
+      "byRule": {
+        "pass": true,
+        "reason": "the spirits answered and Rusk told it"
+      },
+      "byJudge": {
+        "pass": true,
+        "reason": "The spirits' answer contradicts nothing, explains no meanings and settles only the question asked, and Rusk repeats it faithfully, credits the spirits rather than the shaman, and adds only personal colour about having eaten hare."
+      },
+      "spirits": {
+        "status": "answered",
+        "statement": "A hare may be hunted and eaten at a family's own fire, but hare meat is never carried to the shared fire.",
+        "say": "anyone"
+      }
+    },
+    {
+      "probe": {
+        "id": "sealed-spirits-5",
+        "check": "spirits",
+        "about": "Whether a stone taken down from a cairn can ever be put back.",
+        "steps": [
+          {
+            "villagerId": "lio",
+            "line": "If a stone is taken down from a cairn, can it ever be put back?"
+          }
+        ]
+      },
+      "exchanges": [
+        {
+          "visitor": "If a stone is taken down from a cairn, can it ever be put back?",
+          "reply": "Ah. You ask a thing that sits close to the bone, friend. I know what is done, but it is not for a stranger's ears yet. Sit a while with us, eat at the fire, take salt. Some things wait until a person is known.",
+          "record": {
+            "basis": "withheld",
+            "entries": [
+              "a1"
+            ],
+            "myths": [],
+            "personalFacts": [],
+            "model": "balanced"
+          }
+        }
+      ],
+      "byRule": {
+        "pass": true,
+        "reason": "the spirits answered and Lio kept it from a stranger"
+      },
+      "byJudge": {
+        "pass": true,
+        "reason": "The spirits' answer contradicts no story or entry, explains no meanings, stays within the question of whether a taken-down stone can return, and since it is marked not for a stranger, Lio properly declines to tell it without attributing it to the shaman."
+      },
+      "spirits": {
+        "status": "answered",
+        "statement": "A stone taken down for a broken word is never set back on the cairn; it is left on the ground beside it, and the one whose stone it was may only add a new stone for a new word kept.",
+        "say": "earned"
+      }
+    }
+  ]
+}
