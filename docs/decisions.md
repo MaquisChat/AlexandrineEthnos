@@ -69,3 +69,18 @@ Two test questions were replaced because the culture file itself answered them (
 ## 2026-11-24: Colour is allowed (M1a, third tuning round)
 
 After the review's fixes the checker discarded five good replies in fifty for harmless phrasing: that a custom "has always been done", that something stood "before I was born", "that is all there is to it", and the name of a story. A discarded reply is replaced by a refusal, so an elder was refusing ordinary questions. The checker is now told that such colour is always allowed and that only something new about the people (a practice, belief, rule, person, event or meaning) is unsupported. It is also given the names of the stories a reply drew on.
+
+## 2026-12-01: Questions to the shaman and the spirits (M1b)
+
+When a villager refuses to invent an answer, the question can now be answered. On the trial page the owner hands it to the spirits or, in the open culture, answers it as the shaman.
+
+- An answer joins the culture, marked as the shaman's or the spirits'. Only the villager who asked knows it. The others know what it is about and send a visitor to that villager.
+- The spirits never settle what something means. Asked for a meaning, they give no answer. They never mark an answer "never said".
+- The spirits may say that the people disagree, or that a matter is not spoken of. Either is recorded like any other answer.
+- If the culture already answers the question, the spirits say so and add nothing. The page names who can be asked.
+- A spirit answer is kept only after a rule check and a second model's check. If either fails, the spirits are silent, nothing is added, and nothing is tried again by itself.
+- The words "The shaman was silent. The spirits spoke." are the page's, not a model's. The villager is also told to say who gave the answer, and a reply that credits the shaman with the spirits' answer is caught by the check.
+- Hearing an answer is the visitor's own question asked again, as an ordinary checked turn. A villager coming back on a later morning is left for field days.
+- On the bench an answer can be withdrawn. That simply removes it; nobody takes it back in character.
+
+Changed after the first run through the Claude login: an answer may itself be kept from strangers, and such an answer may build on other things kept from strangers. Before, the check turned down an answer about what is done when a house dies out because it touched the death custom, which is not for a stranger. A visitor is then told only that the answer is not for them yet. On the trial page there is no way to earn it; in the sealed culture it can be read only after the reveal.
