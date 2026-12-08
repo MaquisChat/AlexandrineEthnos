@@ -8,6 +8,8 @@ export interface FakeScript {
   spiritVerdicts?: unknown[];
   /** The runtime error code every call rejects with, until the test clears it. */
   failWith?: string | null;
+  /** These calls to Claude, counted from 1, are each refused once as if a usage limit had been reached. */
+  failOnCalls?: number[];
   /** No window.claude at all. */
   noRuntime?: boolean;
   delayMs?: number;
@@ -50,6 +52,7 @@ export function installFakeClaude(script: FakeScript): void {
     window.__fake.calls.push(purpose);
     if (script.delayMs) await new Promise((resolve) => setTimeout(resolve, script.delayMs));
     if (window.__fake.failWith) throw { code: window.__fake.failWith, message: "scripted failure" };
+    if (script.failOnCalls?.includes(window.__fake.calls.length)) throw { code: "rate_limited", message: "scripted failure" };
     if (purpose === "check") return verdicts.length > 0 ? verdicts.shift() : { unsupported: [], explains: [], earned: [] };
     if (purpose === "spirits_check") return spiritVerdicts.length > 0 ? spiritVerdicts.shift() : { contradicts: [], explains: [], unfit: [] };
     if (purpose === "spirits") {

@@ -17,6 +17,8 @@ import { answersGiven, type ConsultRecord, consultId, findConsult, nextRecord, t
 import { anyOf, BASIS_COPY, FAILURE_COPY, SAVED_NOTE, SAY_CHOICES, SPEEDS, SPIRITS_UNREADABLE, WENT_TO_ASK } from "./copy";
 import { answerId } from "./ids";
 import { AskError, type AskFailure, connectAsk } from "./runtime";
+import { FieldStudy } from "./field/FieldStudy";
+import { connectStudyStore, type StudyStore } from "./field/studyStore";
 import { connectStore, memoryStore, type Saved, type TrialStore } from "./store";
 
 /** The cultures as their authors wrote them. What the spirits and the shaman have answered since is added on top. */
@@ -370,20 +372,45 @@ class Safely extends Component<{ children: ReactNode }, { broken: boolean }> {
   }
 }
 
+const MODES = [
+  { id: "bench", label: "Villager bench" },
+  { id: "field", label: "Field study" },
+] as const;
+type Mode = (typeof MODES)[number]["id"];
+
 export function App({ claude }: { claude: unknown }) {
+  // Every connection is made once, and shared. Sending a line waits for them, so nothing is lost if the visitor is quick.
+  const connections = useRef<{ ask: Promise<Ask | null>; store: Promise<TrialStore>; studies: Promise<StudyStore> } | null>(null);
+  connections.current ??= { ask: connectAsk(claude), store: connectStore(claude, CULTURES), studies: connectStudyStore(claude) };
+  const { ask, store, studies } = connections.current;
+  const [mode, setMode] = useState<Mode>("bench");
+
   return (
     <Safely>
-      <Trial claude={claude} />
+      <main className="shell">
+        <div className="tabs" role="tablist" aria-label="What to do here">
+          {MODES.map((m) => (
+            <button key={m.id} type="button" role="tab" id={`tab-${m.id}`} aria-selected={mode === m.id} aria-controls={`panel-${m.id}`} onClick={() => setMode(m.id)}>
+              {m.label}
+            </button>
+          ))}
+        </div>
+        {/* Both stay in place when hidden, so a reply on its way is not lost by looking at the other. */}
+        <div role="tabpanel" id="panel-bench" aria-labelledby="tab-bench" hidden={mode !== "bench"}>
+          <Trial ask={ask} store={store} />
+        </div>
+        <div role="tabpanel" id="panel-field" aria-labelledby="tab-field" hidden={mode !== "field"}>
+          <FieldStudy ask={ask} studies={studies} cultures={CULTURES} openCultureId={OPEN_CULTURE} onFlag={async (flag) => (await store).addFlag(flag)} />
+        </div>
+      </main>
     </Safely>
   );
 }
 
-function Trial({ claude }: { claude: unknown }) {
-  // Both connections are made once. Sending a line waits for them, so nothing is lost if the visitor is quick.
-  const askRef = useRef<Promise<Ask | null> | null>(null);
-  const storeRef = useRef<Promise<TrialStore> | null>(null);
-  askRef.current ??= connectAsk(claude);
-  storeRef.current ??= connectStore(claude, CULTURES);
+function Trial({ ask, store: connecting }: { ask: Promise<Ask | null>; store: Promise<TrialStore> }) {
+  const askRef = useRef<Promise<Ask | null>>(ask);
+  // Swapped for memory if what is saved cannot be read, so nothing of the owner's is written over.
+  const storeRef = useRef<Promise<TrialStore>>(connecting);
 
   const [saved, setSaved] = useState<Saved>({ conversations: {}, flags: [], revealed: [], consults: [] });
   const [loaded, setLoaded] = useState(false);
@@ -408,7 +435,7 @@ function Trial({ claude }: { claude: unknown }) {
 
   useEffect(() => {
     let cancelled = false;
-    storeRef.current!.then(async (store) => {
+    void storeRef.current.then(async (store) => {
       const { ok, ...data } = await store.load();
       if (cancelled) return;
       if (!ok) {
@@ -445,7 +472,7 @@ function Trial({ claude }: { claude: unknown }) {
   );
   // One thing at a time: a reply on its way, or a question with the spirits.
   const busy = pending !== null || consulting !== null;
-  const store = async () => (await storeRef.current) ?? memoryStore();
+  const store = async () => storeRef.current;
   const saving = (work: Promise<void>) => work.catch(() => setSaveProblem(true));
 
   const send = async (line: string) => {
@@ -591,7 +618,7 @@ function Trial({ claude }: { claude: unknown }) {
   };
 
   return (
-    <main className="page">
+    <div className="page">
       <header>
         <h1>Villager trial</h1>
         <p className="lede">
@@ -839,6 +866,6 @@ function Trial({ claude }: { claude: unknown }) {
           more.
         </p>
       </footer>
-    </main>
+    </div>
   );
 }

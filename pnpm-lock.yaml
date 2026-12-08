@@ -102,6 +102,9 @@ importers:
       '@fieldwork/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@fieldwork/study':
+        specifier: workspace:*
+        version: link:../../packages/study
       '@fieldwork/villagers':
         specifier: workspace:*
         version: link:../../packages/villagers
