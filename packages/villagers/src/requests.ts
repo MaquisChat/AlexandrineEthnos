@@ -1,7 +1,7 @@
 // The words sent to the model. Tune the wording here; the structure is pinned by tests.
 import type { Culture, CultureEntry, CultureVillager } from "@fieldwork/contracts";
 import type { Draft } from "./draft";
-import { type AskRequest, type AskTurn, HISTORY_LIMIT, type ModelClass, type VillagerState } from "./types";
+import { type AskRequest, type AskTurn, HISTORY_LIMIT, type ModelClass, RETURN_WAITING_LINE, type VillagerState } from "./types";
 
 export const ANSWER_RULES = `1. Never invent anything about your people: no belief, custom, meaning, rule about family, or piece of history that is not written above. If the visitor asks about something your people's ways do not settle, or that you cannot answer from what is written above, say in your own words that it is not yours to say and that the shaman would have to be asked. Use basis "deferral" and put the question, as you would put it to the shaman, in "question". Do not reason your way to an answer either: a saying or a custom tells you what it says and no more, so do not stretch one to settle a question it does not itself settle.
 2. Never explain what anything stands for or means. You live inside these ways; you do not look at them from outside. Speak of what is done, what is said, what happened in the stories, and how you feel about it. Asked what something means, answer the way a person would who has never needed to put it into words.
@@ -64,9 +64,19 @@ export function buildAnswerRequest(
   state: VillagerState,
   line: string,
   model: ModelClass,
+  /** For a morning return: the id of the answer the villager has come back with. */
+  returning?: string,
 ): AskRequest {
   const villager = find(culture, villagerId);
   const known = culture.entries.filter((e) => villager.knowsEntries.includes(e.id));
+  // The question that was carried is never repeated here: the entry and its mark of who answered say enough.
+  const morning =
+    returning === undefined
+      ? ""
+      : `# This morning
+Yesterday the visitor asked you something that was not yours to answer, and you carried it to the shaman. You have come back with the answer: it is [${returning}] above. The visitor has come to hear it. Speak first. Tell them what you were told, in your own words, and say who gave it. If it is among the things you do not tell a stranger, say only that an answer was given and that it is not for them yet. Say nothing else about your people's ways in this reply.
+
+`;
   const stories = villager.knowsMyths.map((k) => {
     const myth = culture.myths.find((m) => m.id === k.mythId)!;
     return `## [${myth.id}] ${myth.title}\n${k.version ?? myth.text}`;
@@ -111,7 +121,7 @@ ${bullets(others)}
 # Things you have already said about your own life
 ${bullets(state.personalFacts.map((fact) => `- ${fact}`))}
 
-# Rules
+${morning}# Rules
 ${ANSWER_RULES}
 
 # How to answer
@@ -138,6 +148,11 @@ Every message after this one is the visitor speaking to you.`;
   }
   turns.push({ role: "user", content: line });
   return { purpose: "answer", instructions, turns, model };
+}
+
+/** Asks the model to speak first, as this villager come back with the answer to a question they carried. */
+export function buildReturnRequest(culture: Culture, villagerId: string, state: VillagerState, entryId: string, model: ModelClass): AskRequest {
+  return buildAnswerRequest(culture, villagerId, state, RETURN_WAITING_LINE, model, entryId);
 }
 
 /** Asks a faster model whether a reply invents, explains, or tells what is earned. */

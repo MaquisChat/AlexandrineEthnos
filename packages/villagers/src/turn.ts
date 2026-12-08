@@ -1,10 +1,17 @@
 import type { Culture } from "@fieldwork/contracts";
 import { checkByRule } from "./checks";
-import { type Draft, parseDraft, parseVerdict } from "./draft";
+import { type Draft, parseDraft, parseVerdict, type Verdict } from "./draft";
 import { buildAnswerRequest, buildCheckRequest } from "./requests";
 import { type Ask, type Exchange, type ModelClass, type TurnRecord, type VillagerState, VillagerTurnError } from "./types";
 
 type Caught = NonNullable<TurnRecord["caught"]>;
+
+/** What the checking model found, in the words shown behind the curtain. Empty means the reply stands. */
+export const verdictReasons = (verdict: Verdict): string[] => [
+  ...verdict.explains.map((r) => `explains what something means: ${r}`),
+  ...verdict.earned.map((r) => `tells a stranger what is earned: ${r}`),
+  ...verdict.unsupported.map((r) => `states something the culture does not support: ${r}`),
+];
 
 /**
  * One turn of conversation: ask for a reply, check it by rule, check it by model, and decide what is shown.
@@ -63,11 +70,7 @@ export async function villagerTurn(
     const verdict = parseVerdict(await deps.ask(buildCheckRequest(culture, villagerId, state, line, draft)));
     if (!verdict) throw new VillagerTurnError("unreadable_check");
 
-    const reasons = [
-      ...verdict.explains.map((r) => `explains what something means: ${r}`),
-      ...verdict.earned.map((r) => `tells a stranger what is earned: ${r}`),
-      ...verdict.unsupported.map((r) => `states something the culture does not support: ${r}`),
-    ];
+    const reasons = verdictReasons(verdict);
     const caught: Caught = { by: "model", reply: draft.reply, reasons };
     const target = culture.villagers.find((v) => v.id === draft.redirect);
 

@@ -45,11 +45,17 @@ export interface TurnRecord {
 }
 
 export interface Exchange {
+  /** What the visitor said. For a return, where the villager speaks first, this holds RETURN_WAITING_LINE. */
   visitor: string;
   /** What was shown to the visitor. */
   reply: string;
   record: TurnRecord;
+  /** Set when the villager spoke first, coming back with the answer to a question they carried. */
+  occasion?: "return";
 }
+
+/** What stands where the visitor's line would be when a villager speaks first. Written here, never by a visitor. */
+export const RETURN_WAITING_LINE = "(The next morning. The visitor has come to hear what you were told.)";
 
 export interface VillagerState {
   history: Exchange[];
