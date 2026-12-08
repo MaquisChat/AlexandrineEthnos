@@ -70,6 +70,32 @@ describe.each(["heron", "sealed"])("the %s culture", (id) => {
       }
     }
   });
+  // What a visitor sees: the author's own words, shown without any model.
+  const seen = [...culture.customs.map((c) => ({ id: c.id, text: c.narration })), ...culture.sights.map((s) => ({ id: s.id, text: s.description }))];
+
+  it("gives every custom a passage of 60 to 140 words for a watcher", () => {
+    for (const custom of culture.customs) {
+      expect(words(custom.narration), custom.id).toBeGreaterThanOrEqual(60);
+      expect(words(custom.narration), custom.id).toBeLessThanOrEqual(140);
+    }
+  });
+  it("has four to six things to look at, each described in at most 60 words", () => {
+    expect(culture.sights.length).toBeGreaterThanOrEqual(4);
+    expect(culture.sights.length).toBeLessThanOrEqual(6);
+    for (const sight of culture.sights) {
+      expect(words(sight.description), sight.id).toBeLessThanOrEqual(60);
+      expect(words(sight.name), sight.id).toBeLessThanOrEqual(6);
+    }
+  });
+  it("never has a watched passage or a description say a guarded statement word for word", () => {
+    for (const entry of culture.entries.filter((e) => e.say !== "anyone")) {
+      for (const { id, text } of seen) expect(text.toLowerCase().includes(entry.statement.toLowerCase()), `${id} / ${entry.id}`).toBe(false);
+    }
+  });
+  it("never has a watched passage or a description say what anything stands for or means", () => {
+    for (const { id, text } of seen) expect(text, id).not.toMatch(/stands? for|\bmeans?\b|\bmeaning\b|\bsymbol|\bbecause\b/i);
+  });
+
   it("has every villager who knows a story in full also know the sayable entries that come from it", () => {
     for (const v of culture.villagers) {
       for (const known of v.knowsMyths.filter((k) => k.version === undefined)) {

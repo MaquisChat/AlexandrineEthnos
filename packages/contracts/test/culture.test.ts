@@ -41,6 +41,31 @@ describe("parseCulture", () => {
   });
 });
 
+describe("what a visitor sees", () => {
+  it("is part of the valid fixture: a passage for a watcher, and things to look at", () => {
+    const culture = parseCulture(valid);
+    expect(culture.customs[0]!.narration).toMatch(/\S/);
+    expect(culture.sights.length).toBeGreaterThan(0);
+    expect(culture.sights[0]).toEqual({ id: expect.any(String), name: expect.any(String), description: expect.any(String) });
+  });
+
+  it.each([
+    ["a custom with nothing for a watcher to see", (c: any) => delete c.customs[0].narration, /^customs\.0\.narration/],
+    ["a culture with no list of things to look at", (c: any) => delete c.sights, /^sights/],
+    ["duplicate sight ids", (c: any) => c.sights.push({ ...c.sights[0] }), /^sights.*duplicate/],
+    ["a sight with no description", (c: any) => (c.sights[0].description = ""), /^sights\.0\.description/],
+  ])("rejects %s", (_name, edit, message) => {
+    let error: unknown;
+    try {
+      parseCulture(broken(edit));
+    } catch (e) {
+      error = e;
+    }
+    expect(error).toBeInstanceOf(CultureParseError);
+    expect((error as CultureParseError).issues.join("\n")).toMatch(new RegExp(message.source, "m"));
+  });
+});
+
 describe("an entry that came from a consult", () => {
   const consult = (over: Record<string, unknown> = {}) =>
     broken((c: any) => (c.entries[3].origin = { type: "consult", by: "spirits", question: "What is done when a heron dies?", askedBy: "tam", ...over }));

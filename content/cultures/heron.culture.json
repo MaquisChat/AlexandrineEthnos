@@ -344,6 +344,7 @@
       "id": "c-feeding",
       "name": "Feeding the heron",
       "visible": "At dusk, whoever has fished carries one fish to the post in silence, lays it at the foot, and walks back without turning round.",
+      "narration": "The light is going when the boats are pulled up, and nobody has eaten. One of those who fished today takes a single fish from the catch and walks to the post at the water's edge, the one with the heron cut into it. No one speaks while this is done; even the children are quiet. The fish is laid at the foot of the post. The carrier straightens and walks back along the shore without once looking round. Only when they are among the others again does the talk begin.",
       "reasons": [
         "h1",
         "h5",
@@ -355,6 +356,7 @@
       "id": "c-open-knot",
       "name": "The open knot",
       "visible": "When a net is finished or mended, the last knot is left loose and hangs open.",
+      "narration": "A net is spread across two knees and a low bench, and the mender's needle goes through it quickly, knot after knot, each one pulled tight with a short tug. You watch a tear close from one side to the other. At the end the needle makes one more loop like all the rest, and stops. The loop is not pulled tight. The cord is cut, the net is shaken out and hung with the others, and that last knot hangs open among the closed ones.",
       "reasons": [
         "h7",
         "h12"
@@ -364,6 +366,7 @@
       "id": "c-birth-knot",
       "name": "The birth knot",
       "visible": "After a birth, the oldest person of the house ties a knot into a long net that hangs indoors, and whispers into it.",
+      "narration": "There has been a birth in the house, and you are let in as far as the door. A long net hangs from the roof beam, far too long for fishing, and thick with knots along its length. The oldest person of the house stands under it, takes the free end of the cord in both hands, and ties one more knot, slowly. Then they lean close and whisper into the knot, too low for you to hear. The others in the room keep still until the old one steps back.",
       "reasons": [
         "h2",
         "h13",
@@ -374,6 +377,7 @@
       "id": "c-guest",
       "name": "Feeding the guest",
       "visible": "A visitor is given food as soon as they sit, before anyone of the house touches theirs, and people watch until the visitor has eaten.",
+      "narration": "You are shown where to sit, and a bowl is in your hands almost before you are down. Everyone of the house has food in front of them too, and no one touches it. They are watching you. A child reaches for a piece of fish and has the hand moved gently away. You eat a mouthful. Still they wait, so you eat until the bowl shows it. Only then do the people of the house begin their own meal, and the talk starts up around you.",
       "reasons": [
         "h6",
         "h21",
@@ -384,12 +388,40 @@
       "id": "c-water",
       "name": "Giving the knot to the water",
       "visible": "At dusk a house carries a long net to the water; one small piece is cut from it and let go on the current.",
+      "narration": "At dusk the people of one house come down to the water together, carrying between them a long net, thick with knots. They walk without hurry. At the edge the net is held up, and one of them finds a place along it with their fingers and cuts out a single small piece, no more than a knot's worth. It is set on the water. The current takes it slowly away from the shore, and they stand and watch until it cannot be seen. Then the net is gathered up and carried home.",
       "reasons": [
         "h3",
         "h4",
         "h25",
         "h27"
       ]
+    }
+  ],
+  "sights": [
+    {
+      "id": "v-post",
+      "name": "The post",
+      "description": "A single post stands at the water's edge, taller than a person and dark with weather. A heron is cut into it, long neck and folded wings, the lines worn smooth. The ground at its foot is bare and trodden."
+    },
+    {
+      "id": "v-nets",
+      "name": "The nets under the houses",
+      "description": "Fishing nets hang drying from the stilts of every house. Each has one knot, somewhere along its edge, that hangs loose and open among the tight ones."
+    },
+    {
+      "id": "v-jetty",
+      "name": "The jetty",
+      "description": "A jetty of grey boards runs out over the still water, with boats tied along it. From its end you can see the reed beds and, far off above them, the brown line of the dry country."
+    },
+    {
+      "id": "v-house-net",
+      "name": "A long net indoors",
+      "description": "Through an open door you can see a long net hanging from the roof beam, too long to fish with. It is thick with knots along its whole length, some single and some in pairs."
+    },
+    {
+      "id": "v-reeds",
+      "name": "The reed beds",
+      "description": "Reeds stand higher than your head where the slow river comes in. The water between them is brown and barely moves. Narrow paths of flattened stems lead in from the shore."
     }
   ],
   "villagers": [

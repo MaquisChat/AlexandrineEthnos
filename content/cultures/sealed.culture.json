@@ -335,6 +335,7 @@
       "id": "k-salt",
       "name": "Speaking with salt",
       "visible": "Before saying something they mean to be held to, a person takes a pinch of white grains from a pouch and puts it on their tongue.",
+      "narration": "Two people stand facing each other at the edge of the camp, a little apart from the rest. One of them unties a small pouch from the belt, takes a pinch of white grains between finger and thumb, and puts it on the tongue. For a moment nothing is said. Then that one speaks, a few plain words, looking straight at the other. The other listens to the end and nods once. The pouch is tied shut again. It is over in less time than it takes to tell.",
       "reasons": [
         "s1",
         "s9"
@@ -344,6 +345,7 @@
       "id": "k-stone",
       "name": "Adding a stone",
       "visible": "Now and then someone walks to a cairn carrying a stone, sets it on top, and stands a moment with a hand on it.",
+      "narration": "Someone leaves the camp alone, carrying a stone about the size of two fists, held against the chest with both hands. You follow at a distance along the white road to the nearest cairn. The walker looks over the heap for a while, then reaches up and sets the stone on top, turning it until it sits firm. One hand stays flat on it. The wind pulls at their clothes; they do not move. After a few breaths the hand comes away, and the walker turns back toward the camp, empty-handed.",
       "reasons": [
         "s3",
         "s10",
@@ -354,6 +356,7 @@
       "id": "k-crossing",
       "name": "The spring crossing",
       "visible": "On one day in spring, people walk out one at a time to the edge of the high ground, shout into the wind for a while, and come back quiet.",
+      "narration": "It is the day of the crossing, and from morning the camp is waiting its turn. One person at a time walks out along the road to where the high ground ends and the land drops away. Each goes alone; the next does not set out until the one before is back. At the edge the small figure stands facing the wind, and you can see, though not hear, that they are shouting: the head thrown back, the arms sometimes lifted. It goes on for a while. Then they walk back. Each one comes in quiet and sits down among the others.",
       "reasons": [
         "s2",
         "s8",
@@ -365,6 +368,7 @@
       "id": "k-guest",
       "name": "Salt for a guest",
       "visible": "A visitor is handed a small dish of salt before food or drink, always with the giver's left hand.",
+      "narration": "You are brought to a fire and shown where to sit. Before any food or water comes, a woman kneels in front of you with a small dish of white salt held out in her left hand. Her right hand stays in her lap. She waits. The people around the fire have stopped talking and are watching the dish. You take a pinch and put it on your tongue. The dish is taken away, the talk begins again, and only now are you handed a cup.",
       "reasons": [
         "s1",
         "s18",
@@ -375,10 +379,38 @@
       "id": "k-fire",
       "name": "The shared fire",
       "visible": "Once in a moon every family carries its food to one fire in the middle of the camp and eats there.",
+      "narration": "Toward evening a single fire is built up in the middle of the camp, larger than any family's own. From every side people come carrying what they have cooked, pots and flat bread. No family stays behind; you see the smaller fires left to burn down. They sit in one wide ring and eat there, each family from its own pots, close enough to pass a dish across. The eating goes on until the light is gone, and the one fire is kept high the whole time.",
       "reasons": [
         "s6",
         "s23"
       ]
+    }
+  ],
+  "sights": [
+    {
+      "id": "v-road",
+      "name": "The salt road",
+      "description": "A road of white salt crust runs across the plateau from one edge of the sky to the other. It is hard underfoot and too bright to look at for long at midday. Cairns stand beside it, one after another, as far as you can see."
+    },
+    {
+      "id": "v-cairn",
+      "name": "A cairn",
+      "description": "A heap of stones a little taller than you, built with care; no stone looks thrown. The stones are of many kinds and sizes. Everyone who passes puts out a hand and touches it without slowing."
+    },
+    {
+      "id": "v-well",
+      "name": "The near well",
+      "description": "A ring of fitted stone around dark water, with a worn rope and a skin bucket. This is the near well. The other, the far well, lies further along the road."
+    },
+    {
+      "id": "v-edge",
+      "name": "The edge of the high ground",
+      "description": "Past the last cairn the plateau ends and the land falls away into haze. The wind comes up over the lip without a pause and takes the sound out of your mouth."
+    },
+    {
+      "id": "v-pouch",
+      "name": "A salt pouch",
+      "description": "Every grown person carries a small pouch at the belt, tied shut and worn dark with handling. When one is opened you see white grains inside."
     }
   ],
   "villagers": [

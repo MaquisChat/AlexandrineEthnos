@@ -49,10 +49,19 @@ export interface CultureEntry {
 export interface CultureCustom {
   id: string;
   name: string;
-  /** What an outsider would see. */
+  /** What an outsider would see, in a line. Villagers are told this much. */
   visible: string;
+  /** What a visitor who stays to watch sees, told at length. It says nothing of what the custom means. */
+  narration: string;
   /** The entries that are the custom's reason. */
   reasons: string[];
+}
+
+/** A thing or place a visitor can look at. The description says only what can be seen. */
+export interface CultureSight {
+  id: string;
+  name: string;
+  description: string;
 }
 
 export interface CultureVillager {
@@ -83,6 +92,7 @@ export interface Culture {
   myths: CultureMyth[];
   entries: CultureEntry[];
   customs: CultureCustom[];
+  sights: CultureSight[];
   villagers: CultureVillager[];
   /** The entries the author most hopes will be understood. */
   heart: string[];
@@ -118,7 +128,8 @@ const shape = z.strictObject({
   land: text,
   myths: z.array(z.strictObject({ id, title: text, text })).min(1),
   entries: z.array(entryShape).min(1),
-  customs: z.array(z.strictObject({ id, name: text, visible: text, reasons: z.array(id) })),
+  customs: z.array(z.strictObject({ id, name: text, visible: text, narration: text, reasons: z.array(id) })),
+  sights: z.array(z.strictObject({ id, name: text, description: text })),
   villagers: z
     .array(
       z.strictObject({
@@ -155,6 +166,7 @@ function crossReferenceIssues(culture: Culture): Issue[] {
     myths: culture.myths,
     entries: culture.entries,
     customs: culture.customs,
+    sights: culture.sights,
     villagers: culture.villagers,
   })) {
     const seen = new Set<string>();

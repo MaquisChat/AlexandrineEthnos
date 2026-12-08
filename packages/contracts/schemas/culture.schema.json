@@ -189,6 +189,10 @@
             "type": "string",
             "minLength": 1
           },
+          "narration": {
+            "type": "string",
+            "minLength": 1
+          },
           "reasons": {
             "type": "array",
             "items": {
@@ -201,7 +205,34 @@
           "id",
           "name",
           "visible",
+          "narration",
           "reasons"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "sights": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description"
         ],
         "additionalProperties": false
       }
@@ -340,6 +371,7 @@
     "myths",
     "entries",
     "customs",
+    "sights",
     "villagers",
     "heart",
     "silences"

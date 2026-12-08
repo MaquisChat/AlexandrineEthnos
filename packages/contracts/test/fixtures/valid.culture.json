@@ -65,10 +65,18 @@
       "id": "c1",
       "name": "Feeding the heron",
       "visible": "At dusk someone carries the first fish to the post and leaves it there.",
+      "narration": "At dusk the boats are pulled up and nobody has eaten. One of those who fished takes a single fish to the post and lays it at the foot. No one speaks while it is done.",
       "reasons": [
         "e1",
         "e2"
       ]
+    }
+  ],
+  "sights": [
+    {
+      "id": "v1",
+      "name": "The post",
+      "description": "A post at the water's edge with a heron cut into it."
     }
   ],
   "villagers": [
