@@ -1,13 +1,24 @@
 // A study: one anthropologist's fieldwork in one culture. Everything here is plain data, so it can be saved,
 // sent, and later held by the service unchanged.
 import type { Culture } from "@fieldwork/contracts";
-import type { VillagerState } from "@fieldwork/villagers";
+import type { TurnRecord, VillagerState } from "@fieldwork/villagers";
 
 export const FIELD_DAYS = 5;
 export const ENCOUNTERS_PER_DAY = 3;
 export const EXCHANGES_PER_TALK = 12;
 /** How many new questions a day may carry to the shaman. */
 export const QUESTIONS_PER_DAY = 3;
+/**
+ * How many exchanges of a villager's conversation are kept: twice what is replayed to the model. The words of
+ * every exchange, and the hidden record of every reply, stay in the log, so nothing is lost by this.
+ */
+export const TALK_MEMORY = 24;
+export const NAME_LENGTH = 60;
+export const NOTE_LENGTH = 400;
+/** The notebook's limits, which keep it small enough to be saved as one document. */
+export const MOST_EVIDENCE = 60;
+export const MOST_CARDS = 60;
+export const MOST_LINKS = 120;
 
 /**
  * "said": the visitor's line. "reply": a villager's reply. "watch": a custom watched. "look": a thing looked at.
@@ -22,6 +33,8 @@ export interface LogLine {
   /** A villager, custom or sight id. Absent for the page's own lines. */
   about?: string;
   text: string;
+  /** For a reply or a return: what it was based on. Hidden from the visitor for as long as the study lasts. */
+  record?: TurnRecord;
 }
 
 export type QuestionOutcome =
@@ -103,8 +116,8 @@ export interface Study {
   questions: CarriedQuestion[];
   log: LogLine[];
   notebook: Notebook;
-  /** The next number used for an id in the notebook, where things can be thrown away. */
-  serial: number;
+  /** How many log lines, questions and notebook items there have ever been. The next id comes from these, so none is used twice. */
+  serial: { line: number; question: number; note: number };
 }
 
 export type StudyRule =
@@ -130,7 +143,8 @@ export type StudyRule =
   | "too_long"
   | "a_card_cannot_link_to_itself"
   | "already_linked"
-  | "already_pinned";
+  | "already_pinned"
+  | "the_notebook_is_full";
 
 const RULE_WORDS: Record<StudyRule, string> = {
   not_by_day: "That can only be done by day.",
@@ -156,6 +170,7 @@ const RULE_WORDS: Record<StudyRule, string> = {
   a_card_cannot_link_to_itself: "A card cannot be linked to itself.",
   already_linked: "Those two cards are already linked that way.",
   already_pinned: "That evidence is already pinned there.",
+  the_notebook_is_full: "The notebook is full. Throw something away first.",
 };
 
 /** The intention is not allowed by the rules. The study is unchanged. */

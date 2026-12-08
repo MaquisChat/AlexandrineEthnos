@@ -2,7 +2,7 @@
 // Every function takes a study and returns a new one, leaving the one it was given untouched. A function that
 // asks a model either returns the new study or rejects, in which case nothing has changed and nothing was spent.
 import type { Culture } from "@fieldwork/contracts";
-import { type Ask, askSpirits, emptyState, type ModelClass, villagerReturn, villagerTurn } from "@fieldwork/villagers";
+import { type Ask, askSpirits, emptyState, type ModelClass, type TurnRecord, villagerReturn, type VillagerState, villagerTurn } from "@fieldwork/villagers";
 import {
   type CarriedQuestion,
   ENCOUNTERS_PER_DAY,
@@ -14,6 +14,7 @@ import {
   type Study,
   type StudyRule,
   StudyRuleError,
+  TALK_MEMORY,
 } from "./types";
 
 const refuse = (rule: StudyRule): never => {
@@ -24,11 +25,15 @@ const named = (study: Study, villagerId: string) => study.culture.villagers.find
 /** "A", "A or B", "A, B or C". */
 const anyOf = (names: string[]) => (names.length <= 1 ? names.join("") : `${names.slice(0, -1).join(", ")} or ${names.at(-1)}`);
 
-/** Adds a line to the log. Log lines are never removed, so their number is their id. */
-function logged(study: Study, kind: LogKind, text: string, about?: string): Study {
-  const line = { id: `l${study.log.length + 1}`, day: study.day, kind, ...(about === undefined ? {} : { about }), text };
-  return { ...study, log: [...study.log, line] };
+/** Adds a line to the log. */
+function logged(study: Study, kind: LogKind, text: string, about?: string, record?: TurnRecord): Study {
+  const number = study.serial.line + 1;
+  const line = { id: `l${number}`, day: study.day, kind, ...(about === undefined ? {} : { about }), text, ...(record === undefined ? {} : { record }) };
+  return { ...study, log: [...study.log, line], serial: { ...study.serial, line: number } };
 }
+
+/** A conversation as the study keeps it: the most recent exchanges, and everything the villager has said of their own life. */
+const remembered = (state: VillagerState): VillagerState => ({ history: state.history.slice(-TALK_MEMORY), personalFacts: state.personalFacts });
 
 /** A new study of a culture, on the morning of the first day. */
 export function beginStudy(culture: Culture, now: string): Study {
@@ -45,7 +50,7 @@ export function beginStudy(culture: Culture, now: string): Study {
     questions: [],
     log: [],
     notebook: { evidence: [], cards: [], links: [] },
-    serial: 1,
+    serial: { line: 0, question: 0, note: 0 },
   };
   return logged(study, "page", "Day 1.");
 }
@@ -86,18 +91,20 @@ export async function say(deps: { ask: Ask }, study: Study, line: string, model:
     ...study,
     encountersLeft: open.exchanges === 0 ? study.encountersLeft - 1 : study.encountersLeft,
     open: { villagerId, exchanges: open.exchanges + 1 },
-    talks: { ...study.talks, [villagerId]: turn.state },
+    talks: { ...study.talks, [villagerId]: remembered(turn.state) },
   };
   next = logged(next, "said", text, villagerId);
-  next = logged(next, "reply", turn.exchange.reply, villagerId);
+  next = logged(next, "reply", turn.exchange.reply, villagerId, turn.exchange.record);
 
   if (turn.exchange.record.basis === "deferral") {
     const question = turn.exchange.record.question ?? text;
     const already = next.questions.some((q) => q.villagerId === villagerId && q.question === question);
     if (!already) {
       if (next.questions.filter((q) => q.day === next.day).length < QUESTIONS_PER_DAY) {
-        const carried: CarriedQuestion = { id: `q${next.questions.length + 1}`, day: next.day, villagerId, question, visitorLine: text, heard: false };
-        next = logged({ ...next, questions: [...next.questions, carried] }, "page", `${named(next, villagerId)} will carry this to the shaman.`);
+        const number = next.serial.question + 1;
+        const carried: CarriedQuestion = { id: `q${number}`, day: next.day, villagerId, question, visitorLine: text, heard: false };
+        next = { ...next, questions: [...next.questions, carried], serial: { ...next.serial, question: number } };
+        next = logged(next, "page", `${named(next, villagerId)} will carry this to the shaman.`);
       } else {
         next = logged(next, "page", "No more questions can be carried to the shaman today.");
       }
@@ -218,6 +225,6 @@ export async function hearReturn(deps: { ask: Ask }, study: Study, questionId: s
     model,
   });
   if (!back.told) return { study, told: false };
-  const next: Study = { ...heard(study), talks: { ...study.talks, [question.villagerId]: back.state } };
-  return { study: logged(next, "return", back.exchange.reply, question.villagerId), told: true };
+  const next: Study = { ...heard(study), talks: { ...study.talks, [question.villagerId]: remembered(back.state) } };
+  return { study: logged(next, "return", back.exchange.reply, question.villagerId, back.exchange.record), told: true };
 }

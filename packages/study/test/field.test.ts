@@ -16,6 +16,7 @@ import {
   settleNext,
   type Study,
   StudyRuleError,
+  TALK_MEMORY,
   watch,
 } from "../src";
 import { begin, culture, frozen, model, NOW, refusal, reply, spirit, STATEMENT, telling } from "./helpers";
@@ -60,6 +61,7 @@ describe("beginning", () => {
     expect(study.notebook).toEqual({ evidence: [], cards: [], links: [] });
     expect(study.log).toEqual([{ id: "l1", day: 1, kind: "page", text: "Day 1." }]);
     expect(study.culture).toEqual(culture);
+    expect(study.serial).toEqual({ line: 1, question: 0, note: 0 });
   });
 });
 
@@ -85,7 +87,15 @@ describe("talking", () => {
     const study = await say({ ask: m.ask }, openTalk(begin(), "maelle"), "  Who eats first?  ", "careful");
     expect(study.log.slice(1)).toEqual([
       { id: "l2", day: 1, kind: "said", about: "maelle", text: "Who eats first?" },
-      { id: "l3", day: 1, kind: "reply", about: "maelle", text: "The first fish goes to the heron. Then we eat." },
+      {
+        id: "l3",
+        day: 1,
+        kind: "reply",
+        about: "maelle",
+        text: "The first fish goes to the heron. Then we eat.",
+        // The hidden record of the reply is kept with the line. The page never shows it during a study.
+        record: { basis: "canon", entries: ["e2"], myths: [], personalFacts: [], model: "careful" },
+      },
     ]);
     expect(study.talks.maelle!.history).toHaveLength(1);
     expect(study.talks.maelle!.history[0]!.record.model).toBe("careful");
@@ -420,4 +430,20 @@ it("changes nothing it is given", async () => {
   study = frozen((await hearReturn({ ask: m.ask }, study, "q1", "balanced")).study);
   expect(study).toMatchObject({ day: 2, phase: "day" });
   expect(study.log.map((line) => line.id)).toEqual(study.log.map((_, i) => `l${i + 1}`));
+});
+
+it("keeps only the most recent exchanges of a long conversation, and the record of every reply in the log", async () => {
+  // Three talks of twelve with one villager, over a day: thirty-six exchanges.
+  const m = model({ answers: Array.from({ length: 36 }, (_, i) => reply({ reply: `Reply ${i + 1}.`, personalFacts: i === 0 ? ["I have a brother upriver."] : [] })) });
+  let study = begin();
+  for (let talk = 0; talk < 3; talk += 1) {
+    study = openTalk(study, "maelle");
+    for (let i = 0; i < 12; i += 1) study = await say({ ask: m.ask }, study, `Line ${talk * 12 + i + 1}`, "balanced");
+  }
+  expect(study.talks.maelle!.history).toHaveLength(TALK_MEMORY);
+  expect(study.talks.maelle!.history.at(-1)!.reply).toBe("Reply 36.");
+  expect(study.talks.maelle!.personalFacts).toEqual(["I have a brother upriver."]);
+  const replies = study.log.filter((line) => line.kind === "reply");
+  expect(replies).toHaveLength(36);
+  expect(replies.every((line) => line.record?.basis === "canon")).toBe(true);
 });
