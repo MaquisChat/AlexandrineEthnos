@@ -41,6 +41,7 @@ A two-player game about interpreting a culture, plus a single-player mode about 
 | `apps/client` | The web client: Three.js scene with ordinary web text laid over it |
 | `apps/trial` | The villager trial page: a bench for talking to villagers through the claude.ai page runtime. Not the game client |
 | `packages/villagers` | How a villager answers (one checked turn of conversation) and how the spirits settle a question the culture leaves open (`askSpirits`), given an "ask a model" function. Pure; no network |
+| `packages/study` | The rules of a field study: days, encounters, questions carried to the shaman, nights, mornings and the notebook, as functions from a study and an intention to a new study. Pure; no network. The service will host it unchanged |
 | `tools/checks` | Scripted probes of the villager rules and of the spirits, run through the gateway |
 | `content/cultures` | Invented cultures as JSON, checked by `parseCulture` |
 

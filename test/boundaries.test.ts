@@ -37,6 +37,23 @@ it("the villager library does not depend on the AI gateway", () => {
   expect(mentions("packages/villagers/src", "@fieldwork/gateway")).toEqual([]);
 });
 
+// The rules of a study will run in the service. They must stay free of the gateway, of any page, and of the client.
+it("the study library depends only on the contracts, the villager library and zod", () => {
+  expect(dependencies("packages/study/package.json").sort()).toEqual(["@fieldwork/contracts", "@fieldwork/villagers", "zod"]);
+  const imports = execSync("git ls-files packages/study/src", { encoding: "utf8" })
+    .split("\n")
+    .filter(Boolean)
+    .flatMap((f) => [...readFileSync(f, "utf8").matchAll(/from "([^".][^"]*)"/g)].map((m) => m[1]!));
+  expect(imports.length).toBeGreaterThan(0);
+  expect([...new Set(imports)].sort()).toEqual(expect.arrayContaining(["@fieldwork/contracts", "@fieldwork/villagers"]));
+  for (const name of new Set(imports)) expect(["@fieldwork/contracts", "@fieldwork/villagers", "zod"]).toContain(name);
+});
+
+it("the client does not depend on the study library", () => {
+  expect(dependencies("apps/client/package.json")).not.toContain("@fieldwork/study");
+  expect(mentions("apps/client/src", "@fieldwork/study")).toEqual([]);
+});
+
 it("no key-shaped secrets are committed", () => {
   const files = execSync("git ls-files", { encoding: "utf8" }).split("\n").filter(Boolean);
   const binary = /\.(png|glb|woff2?|ico)$/;
